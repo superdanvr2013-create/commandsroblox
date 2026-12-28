@@ -3,664 +3,540 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>DanTube — Каналы, Стримы и Видео</title>
+<title>DanTube</title>
 <style>
-:root{--bg:#0f0f0f;--s:#181818;--sh:#272727;--b:#2c2c2c;--t:#f1f1f1;--m:#aaa;--a:#ff0033}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--t);padding-bottom:64px}
-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;height:58px;padding:0 14px;background:rgba(15,15,15,.96);border-bottom:1px solid var(--b)}
-.logo{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:800;cursor:pointer}
-.logo .ic{background:var(--a);padding:2px 8px;border-radius:6px;font-size:12px}
-.search{display:flex;flex:1;max-width:420px}
-.search input{width:100%;padding:9px 12px;background:#121212;border:1px solid var(--b);border-radius:20px 0 0 20px;color:var(--t);outline:none}
-.search button{padding:0 12px;background:var(--sh);border:1px solid var(--b);border-left:none;border-radius:0 20px 20px 0;color:var(--t);cursor:pointer}
-.btn{min-height:40px;padding:9px 14px;border-radius:20px;border:1px solid var(--b);background:var(--sh);color:var(--t);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.btn.red{background:var(--a);border:none}
-.btn.ai{background:linear-gradient(135deg,#2563eb,#7c3aed);border:none}
+body{background:#0f0f0f;color:#fff;padding-bottom:65px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;height:58px;padding:0 12px;background:#0f0f0f;border-bottom:1px solid #2c2c2c}
+.logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:18px;cursor:pointer;flex-shrink:0}
+.logo b{background:#ff0033;padding:2px 7px;border-radius:6px;font-size:12px}
+.srch{display:flex;flex:1;max-width:420px}
+.srch input{width:100%;background:#141414;border:1px solid #2c2c2c;border-right:0;border-radius:20px 0 0 20px;padding:7px 12px;font-size:14px;outline:0}
+.srch button{background:#272727;border:1px solid #2c2c2c;border-radius:0 20px 20px 0;padding:0 12px;cursor:pointer}
+.hbtn{background:#ff0033;border:0;border-radius:20px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:175px;overflow:hidden;text-overflow:ellipsis}
+.sbtn{background:#181818;border:1px solid #2c2c2c;border-radius:20px;padding:7px 10px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:#2ba640}.dot.err{background:#f90}
 .wrap{display:flex;min-height:calc(100vh - 58px)}
-aside{width:185px;padding:10px;border-right:1px solid var(--b);flex-shrink:0}
-.nav{display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;cursor:pointer;font-size:14px;margin-bottom:4px}
-.nav:hover,.nav.act{background:var(--sh);font-weight:700}
-main{flex:1;padding:14px 18px;overflow-x:hidden}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
-.chip{min-height:36px;padding:7px 14px;border-radius:10px;border:none;background:var(--sh);color:var(--t);font-size:13px;cursor:pointer;white-space:nowrap}
-.chip.act{background:var(--t);color:var(--bg);font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px 16px}
-.card{cursor:pointer}
-.thumb{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1)}
-.thumb .em{font-size:64px;margin-bottom:6px}
-.thumb .tg{font-size:11px;background:rgba(0,0,0,.7);padding:3px 9px;border-radius:10px;font-weight:700}
-.thumb .bdg{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);font-size:11px;padding:3px 8px;border-radius:6px;font-weight:700}
-.thumb .dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.85);font-size:12px;padding:2px 7px;border-radius:5px;font-weight:700}
-.meta{display:flex;gap:10px;margin-top:9px}
-.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;cursor:pointer;background:#2563eb}
-.meta h3{font-size:15px;line-height:1.3;margin-bottom:3px}
-.meta p{font-size:13px;color:var(--m)}
-.watch{display:none;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
-.watch.act{display:grid}
-.player-box{position:relative;width:100%;aspect-ratio:16/9;min-height:340px;background:#000;border-radius:14px;overflow:hidden;margin-bottom:12px}
-.player-box:fullscreen{border-radius:0;width:100vw;height:100vh}
-canvas,video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
-.p-ctrl{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;background:rgba(15,15,15,.88);padding:8px 12px;border-radius:12px}
-.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--b)}
-.sub-btn{min-height:40px;padding:9px 16px;border-radius:20px;border:none;background:#f1f1f1;color:#0f0f0f;font-weight:700;cursor:pointer}
-.sub-btn.subbed{background:var(--sh);color:var(--t)}
-.box{background:var(--s);padding:12px;border-radius:12px;margin-top:10px;font-size:14px}
-.c-form{display:flex;gap:8px;margin-top:10px}
-.c-form input{flex:1;min-height:40px;background:#121212;border:1px solid var(--b);border-radius:20px;color:var(--t);padding:8px 14px;outline:none}
-.c-item{display:flex;gap:10px;margin-top:10px;font-size:14px}
-.rec{display:flex;gap:10px;margin-bottom:12px;cursor:pointer}
-.rec-th{width:140px;aspect-ratio:16/9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0}
-.live-chat{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:14px}
-.chat-log{height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}
-.chat-msg{font-size:13px;background:#121212;padding:6px 10px;border-radius:8px}
-.channel-view,.shorts-wrap{display:none}
-.channel-view.act{display:block}
-.shorts-wrap.act{display:flex;flex-direction:column;align-items:center;gap:12px}
-.short-phone{position:relative;width:380px;height:660px;max-width:95vw;max-height:76vh;border-radius:18px;overflow:hidden;border:2px solid var(--b);background:#000}
-.short-info{position:absolute;bottom:14px;left:14px;right:64px;text-shadow:0 2px 6px #000}
-.short-side{position:absolute;right:10px;bottom:20px;display:flex;flex-direction:column;gap:10px}
-.s-btn{width:46px;height:46px;border-radius:50%;border:none;background:rgba(30,30,30,.9);color:#fff;font-size:19px;cursor:pointer}
-.ch-banner{padding:18px;border-radius:14px;background:var(--s);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;border:1px solid var(--b)}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:100}
-.modal-bg.open{display:flex}
-.modal{background:var(--s);padding:20px;border-radius:16px;width:94%;max-width:430px;border:1px solid var(--b);max-height:90vh;overflow-y:auto}
-.modal input,.modal select,.modal textarea{width:100%;min-height:42px;padding:10px;margin:6px 0 12px;background:#121212;border:1px solid var(--b);color:var(--t);border-radius:10px;font-size:14px}
-.av-grid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.av-opt{width:42px;height:42px;border-radius:50%;background:#272727;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:2px solid transparent}
-.av-opt.sel{border-color:#3ea6ff;background:#1e3a8a}
-.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border-top:1px solid var(--b);z-index:80;justify-content:space-around;align-items:center}
-.b-item{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--m);cursor:pointer}
-.b-item span:first-child{font-size:19px}
-@media(max-width:900px){.watch.act{grid-template-columns:1fr}.player-box{min-height:220px}aside{display:none}.bottom-nav{display:flex}.grid{grid-template-columns:1fr}}
+aside{width:200px;padding:10px;border-right:1px solid #2c2c2c;flex-shrink:0}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;margin-bottom:4px}
+.nav:hover,.nav.act{background:#272727;font-weight:700}
+main{flex:1;padding:14px;max-width:100%;overflow-x:hidden}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px}
+.chip{background:#272727;border:1px solid #333;border-radius:16px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.act{background:#fff;color:#000;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px 14px}
+.card{cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.th{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1b2838,#2a3f5f);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #383838}
+.th-em{font-size:62px;letter-spacing:8px;text-shadow:0 4px 12px #000}
+.th-tx{font-size:12px;color:#fff;margin-top:5px;background:rgba(0,0,0,.82);padding:2px 10px;border-radius:10px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{position:absolute;bottom:7px;right:7px;background:#000;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:700}
+.bl{position:absolute;top:7px;left:7px;background:#ff0033;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800}
+.bu{position:absolute;top:7px;right:7px;background:#111;border:1px solid #555;padding:2px 6px;border-radius:5px;font-size:11px}
+.cm{display:flex;gap:10px}
+.ava{width:38px;height:38px;border-radius:50%;background:#272727;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ci h3{font-size:15px;line-height:1.3;margin-bottom:3px}.ci p{font-size:12px;color:#aaa}
+.watch{display:none;grid-template-columns:minmax(0,1fr) 330px;gap:18px}.watch.act{display:grid}
+.pbox{position:relative;width:100%;aspect-ratio:16/9;min-height:230px;background:#000;border-radius:12px;overflow:hidden;border:1px solid #2c2c2c}
+canvas#stage,canvas#sStage{width:100%;height:100%;display:block;cursor:pointer}
+.ctrls{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.btn{background:#272727;border:1px solid #333;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:38px}
+.btn.pri{background:#ff0033;border-color:#ff0033}.btn.lik{background:#3ea6ff;color:#000}
+.wt{font-size:18px;font-weight:700;margin:10px 0}
+.wb{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #2c2c2c}
+.box{background:#181818;border:1px solid #2c2c2c;border-radius:12px;padding:11px;margin-top:12px}
+.clog{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin:8px 0;font-size:13px}
+.mf{display:flex;gap:7px}.mf input{flex:1;background:#121212;border:1px solid #2c2c2c;border-radius:20px;padding:8px 13px;font-size:14px;outline:0}
+.pban{background:linear-gradient(135deg,#251018,#161d2e);border:1px solid #2c2c2c;border-radius:14px;padding:16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.swrap{display:none;flex-direction:column;align-items:center;gap:10px}.swrap.act{display:flex}
+.sframe{width:100%;max-width:380px;aspect-ratio:9/16;max-height:73vh;background:#000;border-radius:16px;overflow:hidden;border:1px solid #2c2c2c}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;align-items:center;justify-content:center;padding:12px}.mbg.open{display:flex}
+.mod{background:#181818;border:1px solid #2c2c2c;border-radius:16px;width:100%;max-width:430px;padding:18px;max-height:90vh;overflow-y:auto}
+.fg{margin-bottom:11px}.fg label{display:block;font-size:12px;color:#aaa;margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;background:#121212;border:1px solid #2c2c2c;border-radius:10px;padding:9px 11px;font-size:14px;outline:0}
+.agrid{display:flex;flex-wrap:wrap;gap:7px}
+.aopt{width:40px;height:40px;border-radius:10px;background:#121212;border:2px solid #2c2c2c;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.aopt.sel{border-color:#ff0033;background:#2b141a}
+.mnav{display:none;position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border-top:1px solid #2c2c2c;z-index:60;justify-content:space-around;align-items:center}
+.mbtn{background:0;border:0;color:#aaa;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.mbtn.act{color:#fff;font-weight:700}.mbtn span{font-size:18px}
+@media(max-width:860px){aside{display:none}.mnav{display:flex}.watch.act{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" onclick="showView('feed')"><span class="ic">▶</span>DanTube</div>
-  <div class="search"><input id="q" placeholder="Поиск каналов, стримов, паркура..." oninput="renderFeed()"><button onclick="renderFeed()">🔍</button></div>
-  <div style="display:flex;gap:6px">
-    <button class="btn ai" onclick="openSyncModal()" title="Синхронизация Firebase">☁️ База</button>
-    <button class="btn red" id="myChHeaderBtn" onclick="handleMyChannelBtn()">👤 Перейти на мой канал</button>
+  <div class="logo" onclick="goHome()"><b>▶</b>DanTube</div>
+  <div class="srch"><input id="q" placeholder="Поиск видео и каналов..." oninput="renderFeed()"><button onclick="renderFeed()">🔍</button></div>
+  <div style="display:flex;align-items:center;gap:7px">
+    <button class="sbtn" onclick="syncDB()"><span class="dot" id="dot"></span>🔄</button>
+    <button class="hbtn" id="myBtn" onclick="myChanClick()">👤 Мой канал</button>
   </div>
 </header>
-
 <div class="wrap">
   <aside>
-    <div class="nav act" onclick="setTab('all',this)"><span>🏠</span><span>Главная</span></div>
-    <div class="nav" onclick="setTab('live',this)"><span>🔴</span><span>Стримы</span></div>
-    <div class="nav" onclick="setTab('users',this)"><span>👥</span><span>Авторы</span></div>
-    <div class="nav" onclick="openShorts()"><span>⚡</span><span>DanShorts</span></div>
-    <div class="nav" onclick="playRandom()"><span>🎲</span><span>Случайное</span></div>
-    <div class="nav" onclick="setTab('subs',this)"><span>📺</span><span>Подписки</span></div>
+    <div class="nav act" data-t="all" onclick="setTab('all',this)">🏠 Главная</div>
+    <div class="nav" data-t="live" onclick="setTab('live',this)">🔴 Стримы</div>
+    <div class="nav" data-t="users" onclick="setTab('users',this)">👥 Каналы людей</div>
+    <div class="nav" onclick="openShorts()">⚡ DanShorts</div>
+    <div class="nav" onclick="playRnd()">🎲 Случайное</div>
+    <div class="nav" data-t="subs" onclick="setTab('subs',this)">📺 Подписки</div>
   </aside>
-
   <main>
-    <div id="feedView">
-      <div class="chips" id="chips"></div>
+    <div id="feedV">
+      <div class="chips">
+        <button class="chip act" onclick="pickCat('Все',this)">Все</button>
+        <button class="chip" onclick="pickCat('Роблокс',this)">Роблокс</button>
+        <button class="chip" onclick="pickCat('Летсплеи',this)">Летсплеи</button>
+        <button class="chip" onclick="pickCat('Стримы',this)">Стримы</button>
+        <button class="chip" onclick="pickCat('Истории',this)">Истории</button>
+        <button class="chip" onclick="pickCat('Мемы',this)">Мемы</button>
+        <button class="chip" onclick="pickCat('Музыка',this)">Музыка</button>
+      </div>
       <div class="grid" id="grid"></div>
     </div>
-
-    <div id="shortsView" class="shorts-wrap">
-      <div class="short-phone">
-        <canvas id="sCanvas" width="540" height="960" onclick="togglePause()"></canvas>
-        <div class="short-info">
-          <strong id="sCh" style="cursor:pointer" onclick="openChannel(curShort.channel)"></strong>
-          <p id="sTitle" style="font-size:13px;margin-top:4px"></p>
-        </div>
-        <div class="short-side">
-          <button class="s-btn" onclick="togglePause()">⏯️</button>
-          <button class="s-btn" onclick="likeShort()">👍</button>
-          <button class="s-btn" onclick="nextShort(-1)">⬆️</button>
-          <button class="s-btn" onclick="nextShort(1)">⬇️</button>
-        </div>
-      </div>
-      <button class="btn" onclick="showView('feed')">← Выйти из Shorts</button>
-    </div>
-
-    <div id="channelView" class="channel-view">
-      <div class="ch-banner">
-        <div style="display:flex;align-items:center;gap:14px">
-          <div class="av" id="cpAv" style="width:64px;height:64px;font-size:32px"></div>
-          <div>
-            <h2 id="cpName" style="font-size:20px"></h2>
-            <p id="cpDesc" style="color:var(--m);font-size:13px;margin-top:4px"></p>
-          </div>
+    <div id="profV" style="display:none">
+      <div class="pban">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:60px;height:60px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-size:34px" id="pAva"></div>
+          <div><h2 id="pName"></h2><p style="font-size:13px;color:#aaa" id="pMeta"></p><p style="font-size:14px;margin-top:3px" id="pDesc"></p></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn red" id="cpAddVidBtn" style="display:none" onclick="document.getElementById('upMod').classList.add('open')">+ Опубликовать видео</button>
-          <button class="sub-btn" id="cpSubBtn" onclick="toggleSub(curChannelName)">Подписаться</button>
-          <button class="btn" onclick="showView('feed')">← Назад</button>
+          <button class="btn pri" id="pPub" style="display:none" onclick="document.getElementById('pubM').classList.add('open')">+ Опубликовать видео</button>
+          <button class="btn" id="pSub" onclick="subProf()">Подписаться</button>
+          <button class="btn" onclick="goHome()">← Назад</button>
         </div>
       </div>
-      <h3 style="margin-bottom:14px;font-size:16px">Видео канала и похожие по теме</h3>
-      <div class="grid" id="cpGrid"></div>
+      <h3 style="margin-bottom:12px">Видео канала и похожие по теме</h3>
+      <div class="grid" id="pGrid"></div>
     </div>
-
-    <div id="watchView" class="watch">
+    <div class="watch" id="watchV">
       <div>
-        <div class="player-box" id="playerBox">
-          <canvas id="wCanvas" width="1280" height="720" onclick="togglePause()"></canvas>
-          <video id="uVideo" controls style="display:none"></video>
-          <div class="p-ctrl">
-            <div style="display:flex;gap:6px">
-              <button class="btn" id="pauseBtn" onclick="togglePause()">⏸ Пауза</button>
-              <button class="btn" onclick="playStory(curVid)">🔄 Сначала</button>
-              <button class="btn" onclick="toggleFS()">⛶ Весь экран</button>
-            </div>
-            <span id="vStat" style="color:#93c5fd;font-size:12px">🎙️ Готов</span>
-          </div>
+        <div class="pbox"><canvas id="stage" width="1280" height="720" onclick="togPause()"></canvas></div>
+        <div class="ctrls">
+          <button class="btn" id="pBtn" onclick="togPause()">⏸ Пауза</button>
+          <button class="btn" onclick="restartV()">🔄 Сначала</button>
+          <button class="btn" onclick="goFull('stage')">⛶ Весь экран</button>
+          <button class="btn" onclick="playRnd()">🎲 Дальше</button>
         </div>
-        <h2 id="wTitle" style="font-size:19px"></h2>
-        <div class="bar">
-          <div style="display:flex;align-items:center;gap:10px">
-            <div class="av" id="wAv" onclick="openChannel(curVid.channel)"></div>
-            <div>
-              <div id="wCh" style="font-weight:700;cursor:pointer" onclick="openChannel(curVid.channel)"></div>
-              <div id="wSubs" style="font-size:12px;color:var(--m)"></div>
-            </div>
-            <button class="sub-btn" id="wSubBtn" onclick="toggleSub(curVid.channel)">Подписаться</button>
+        <h1 class="wt" id="wTitle"></h1>
+        <div class="wb">
+          <div style="display:flex;align-items:center;gap:10px;cursor:pointer" id="wCBox">
+            <div class="ava" id="wAva"></div>
+            <div><div style="font-weight:700" id="wChan"></div><div style="font-size:12px;color:#aaa" id="wStats"></div></div>
           </div>
           <div style="display:flex;gap:8px">
-            <button class="btn" onclick="toggleLike(curVid.id)">👍 <span id="wLikes">0</span></button>
-            <button class="btn" onclick="playRandom()">🎲 Дальше</button>
+            <button class="btn" id="wSub" onclick="subCur()">Подписаться</button>
+            <button class="btn" id="wLik" onclick="likCur()">👍 <span id="wLNum">0</span></button>
           </div>
         </div>
-        <div class="box"><strong id="wMeta"></strong><p id="wDesc" style="margin-top:6px"></p></div>
-        <div style="margin-top:16px">
-          <h4 id="cHead">Комментарии</h4>
-          <form class="c-form" onsubmit="addComment(event)"><input id="cIn" placeholder="Написать комментарий..." required><button class="btn">➤</button></form>
-          <div id="cList"></div>
+        <div class="box">
+          <strong id="cHdr">Комментарии</strong>
+          <div class="clog" id="cLog"></div>
+          <form class="mf" onsubmit="sendMsg(event)"><input id="mIn" placeholder="Написать сообщение..." required><button class="btn pri" type="submit">➤</button></form>
         </div>
       </div>
-
-      <div>
-        <div class="live-chat" id="liveChatBox" style="display:none">
-          <div style="display:flex;justify-content:space-between"><strong>🔴 Чат стрима</strong><span style="font-size:12px;color:#f87171">LIVE</span></div>
-          <div class="chat-log" id="chatLog"></div>
-          <form class="c-form" onsubmit="sendChatMsg(event)"><input id="chatIn" placeholder="В чат..." required><button class="btn red">💬</button></form>
-        </div>
-        <h4 style="margin-bottom:10px;color:var(--m)">Рекомендации (Авторы и ИИ)</h4>
-        <div id="recList"></div>
+      <div><h4 style="margin-bottom:10px">Рекомендации</h4><div id="recs" style="display:flex;flex-direction:column;gap:10px"></div></div>
+    </div>
+    <div class="swrap" id="shortV">
+      <div class="sframe"><canvas id="sStage" width="720" height="1280" onclick="togPause()"></canvas></div>
+      <div class="ctrls">
+        <button class="btn" onclick="togPause()">⏯ Пауза</button>
+        <button class="btn" onclick="likCur()">👍 Лайк</button>
+        <button class="btn" onclick="nextShort(-1)">⬆ Назад</button>
+        <button class="btn" onclick="nextShort(1)">⬇ Дальше</button>
+        <button class="btn" onclick="goFull('sStage')">⛶</button>
+        <button class="btn" onclick="goHome()">✕</button>
       </div>
     </div>
   </main>
 </div>
-
-<nav class="bottom-nav">
-  <div class="b-item" onclick="setTab('all')"><span>🏠</span><span>Главная</span></div>
-  <div class="b-item" onclick="setTab('live')"><span>🔴</span><span>Стримы</span></div>
-  <div class="b-item" onclick="openShorts()"><span>⚡</span><span>Shorts</span></div>
-  <div class="b-item" onclick="handleMyChannelBtn()"><span>👤</span><span>Канал</span></div>
+<nav class="mnav">
+  <button class="mbtn act" data-t="all" onclick="setTab('all',this)"><span>🏠</span>Главная</button>
+  <button class="mbtn" data-t="live" onclick="setTab('live',this)"><span>🔴</span>Стримы</button>
+  <button class="mbtn" onclick="openShorts()"><span>⚡</span>Shorts</button>
+  <button class="mbtn" onclick="myChanClick()"><span>👤</span>Канал</button>
 </nav>
-
-<!-- Модалка создания канала -->
-<div class="modal-bg" id="createChMod">
-  <div class="modal">
-    <h3 style="margin-bottom:8px">Создать свой канал на DanTube</h3>
-    <p style="font-size:13px;color:var(--m);margin-bottom:10px">Канал сохранится, и вы сможете публиковать видео и стримы.</p>
-    <form onsubmit="saveMyChannel(event)">
-      <label style="font-size:13px;color:var(--m)">Выберите аватарку:</label>
-      <div class="av-grid" id="avGrid"></div>
-      <input id="chNameIn" placeholder="Название вашего канала (например: SuperDan)" required>
-      <select id="chCatIn">
-        <option value="Летсплеи">Тема: Летсплеи и Паркур</option>
-        <option value="🔴 Стримы">Тема: Стримы LIVE</option>
-        <option value="Роблокс">Тема: Роблокс</option>
-        <option value="Истории">Тема: Истории и Кино</option>
-        <option value="Мемы">Тема: Мемы и Троллинг</option>
-      </select>
-      <textarea id="chBioIn" rows="2" placeholder="Про что ваш канал? (описание)" required></textarea>
-      <div style="display:flex;gap:8px">
-        <button class="btn red" style="flex:1">Создать канал</button>
-        <button type="button" class="btn" onclick="document.getElementById('createChMod').classList.remove('open')">Отмена</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Модалка публикации видео -->
-<div class="modal-bg" id="upMod">
-  <div class="modal">
-    <h3 style="margin-bottom:10px">Новое видео на канале</h3>
-    <form onsubmit="publishVideo(event)">
-      <input id="uTitle" placeholder="Название видео (например: Прохожу паркур!)" required>
-      <select id="uMode">
-        <option value="ai">Сгенерировать ИИ-видео с озвучкой (сохранится для всех!)</option>
-        <option value="file">Загрузить файл с устройства (MP4/WebM)</option>
-      </select>
-      <input type="file" id="uFile" accept="video/*" style="display:none">
-      <select id="uEmoji">
-        <option value="🏃">Герой: 🏃 Паркурщик</option>
-        <option value="🎮">Герой: 🎮 Геймер</option>
-        <option value="🎬">Герой: 🎬 Киноман</option>
-        <option value="🤡">Герой: 🤡 Тролль</option>
-        <option value="⛄">Герой: ⛄ Снеговик</option>
-      </select>
-      <select id="uCat">
-        <option>Летсплеи</option><option>🔴 Стримы</option><option>Роблокс</option><option>Истории</option><option>Мемы</option>
-      </select>
-      <textarea id="uText" rows="3" placeholder="Текст, который озвучит ИИ-диктор..." required></textarea>
-      <div style="display:flex;gap:8px">
-        <button class="btn red" style="flex:1">Опубликовать</button>
-        <button type="button" class="btn" onclick="document.getElementById('upMod').classList.remove('open')">Отмена</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Модалка общей базы Firebase -->
-<div class="modal-bg" id="syncMod">
-  <div class="modal">
-    <h3 style="margin-bottom:8px">☁️ Общая база каналов (Firebase)</h3>
-    <p style="font-size:12px;color:var(--m);line-height:1.4;margin-bottom:10px">
-      Чтобы <b>все люди на GitHub</b> видели ваш канал и видео друг друга, вставьте ссылку на бесплатную Firebase Realtime Database (вида <code>https://ваш-проект-default-rtdb.firebaseio.com</code>). Без ссылки каналы сохраняются локально в браузере.
-    </p>
-    <input id="fbUrlIn" placeholder="https://your-project.firebaseio.com">
-    <div style="display:flex;gap:8px">
-      <button class="btn ai" style="flex:1" onclick="saveFbUrl()">Сохранить и синхронизировать</button>
-      <button class="btn" onclick="document.getElementById('syncMod').classList.remove('open')">Закрыть</button>
-    </div>
-  </div>
-</div>
-
+<div class="mbg" id="chanM"><div class="mod">
+  <h3 style="margin-bottom:10px">Создать канал на DanTube</h3>
+  <form onsubmit="createChan(event)">
+    <div class="fg"><label>Аватарка</label><div class="agrid" id="aPick"></div></div>
+    <div class="fg"><label>Имя канала</label><input id="cName" placeholder="ProGamer Dan" required maxlength="30"></div>
+    <div class="fg"><label>Тема канала</label><select id="cTop"><option>Роблокс</option><option>Летсплеи</option><option>Стримы</option><option>Истории</option><option>Мемы</option><option>Музыка</option></select></div>
+    <div class="fg"><label>О чём канал</label><textarea id="cDesc" rows="2"></textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn pri" type="submit" style="flex:1;justify-content:center">Создать</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </form>
+</div></div>
+<div class="mbg" id="pubM"><div class="mod">
+  <h3 style="margin-bottom:10px">Опубликовать видео</h3>
+  <form onsubmit="pubVid(event)">
+    <div class="fg"><label>Название</label><input id="vTit" required></div>
+    <div class="fg"><label>Формат</label><select id="vTyp"><option value="video">Обычное видео (от 1 мин)</option><option value="short">DanShorts (от 25 сек)</option><option value="live">Прямой эфир LIVE</option></select></div>
+    <div class="fg"><label>Герой</label><select id="vHer"><option value="🏃">🏃 Паркурщик</option><option value="🎮">🎮 Геймер</option><option value="🧑">🧑 Парень</option><option value="🤡">🤡 Тролль</option><option value="⛄">⛄ Снеговик</option><option value="🐱">🐱 Кот</option></select></div>
+    <div class="fg"><label>Сценарий (ИИ озвучит и сделает сценки)</label><textarea id="vScr" rows="3" placeholder="Всем привет! Сегодня я пошёл в кино, зашёл в дверь и встретил призрака..."></textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn pri" type="submit" style="flex:1;justify-content:center">Опубликовать</button><button type="button" class="btn" onclick="closeM()">Отмена</button></div>
+  </form>
+</div></div>
 <script>
-const cats=["Все","👥 Авторы","🔴 Стримы","Летсплеи","Истории","Роблокс","Мемы"];
-const avatarChoices=["😎","🎮","🦊","🐉","🤖","👑","⛄","🚀","🐱","🔥"];
-let selAv="😎",actCat="Все",actTab="all",curVid=null,curShort=null,shortIdx=0,curChannelName="",raf=null,chatTimer=null,isPaused=false,playToken=0;
-let sceneState={actor:"🏃",target:"🏆",action:"jump_over",progress:0,text:"",bg:["#1e3a8a","#0f172a"],fx:"⭐",isLive:false};
+const DB="https://dantube-f1298-default-rtdb.firebaseio.com";
+const AVAS=["😎","🎮","⛄","🐱","👾","🔥","🚀","🎬","🤡","🦊","👑","🤖"];
+let cat="Все",tab="all",pAva="😎",myCh=null,subs=new Set(),likes=new Set(),cCh={},cVid=[],curV=null,curP=null,sIdx=0,paused=0,aId=0,scIdx=0,scT0=0,vStart=0,lTmr=0;
+try{myCh=JSON.parse(localStorage.getItem("dt_ch")||"null");subs=new Set(JSON.parse(localStorage.getItem("dt_s")||"[]"));likes=new Set(JSON.parse(localStorage.getItem("dt_l")||"[]"))}catch(e){}
 
-let myChannel=JSON.parse(localStorage.getItem("dt_my_ch")||"null");
-let savedChannels=JSON.parse(localStorage.getItem("dt_channels")||"{}");
-let savedVideos=JSON.parse(localStorage.getItem("dt_videos")||"[]");
-let subs=new Set(JSON.parse(localStorage.getItem("dt_subs")||'["ParkourDanLive","ProGamerTV"]'));
-let likes=new Set(JSON.parse(localStorage.getItem("dt_likes")||"[]"));
-let fbUrl=localStorage.getItem("dt_fb_url")||"";
+const V=[
+  ["Он пошёл в кинотеатр, но там выключился свет!","КиноБот AI","🎬","Истории",0,0,"🧑","🏛️","🚪","👻","😱","🏠",[
+    "Вечером Максим купил попкорн и пошёл в старый кинотеатр на ночной сеанс",
+    "Он подошёл к дверям, толкнул их и зашёл внутрь пустого тёмного зала",
+    "Фильм начался, но внезапно экран замигал и во всём здании выключился свет",
+    "Из-за экрана медленно вылетел призрак и посмотрел прямо на последний ряд",
+    "Максим подпрыгнул от испуга, выбил запасную дверь и добежал до самого дома"
+  ]],
+  ["Всем привет! Прохожу мега-паркур над лавой в Роблокс!","DanPlay Bot","🎮","Летсплеи",0,0,"🏃","🧱","🔥","⚡","💎","🏆",[
+    "Всем привет друзья! Сегодня мы зашли в самый сложный паркур в Роблокс",
+    "Внизу кипит раскалённая лава, поэтому права на ошибку у нас сегодня нет",
+    "Прыгаем по узким блокам раз два три и уворачиваемся от огненных платформ",
+    "Фух, чуть не сорвался на краю, но вовремя нажал прыжок и удержал равновесие",
+    "Ура! Мы допрыгали до самого верха и забрали золотой кубок чемпиона"
+  ]],
+  ["Угнал секретный спорткар админа в Брукхэвен!","BloxTroll","🤡","Роблокс",0,0,"🤡","🏎️","🚪","🚓","💨","🏝️",[
+    "Всем привет! Сегодня мы устроим троллинг в Брукхэвен и найдём машину админа",
+    "Мы тихо подкрадываемся, открываем дверь и запрыгиваем на водительское место",
+    "Нажимаем газ в пол и вылетаем на трассу со скоростью триста километров в час",
+    "Админ заметил пропажу и включил сирену на всех полицейских машинах города",
+    "Мы сворачиваем в тоннель за водопадом и уходим от погони на тайный остров"
+  ]],
+  ["🔴 СТРИМ: Строим бункер от зомби-апокалипсиса!","LiveMaster","👾","Стримы",1,0,"👷","🏰","🚪","🧟","🛡️","🎆",[
+    "Всем привет кто зашёл на прямой эфир! Сегодня строим неприступный бункер",
+    "Мы уже поставили титановые стены и заходим внутрь проверять генератор",
+    "Внимание чат, наступила ночь и со стороны леса бежит толпа зомби",
+    "Активируем лазерные щиты и закрываем гермодверь перед носом у монстров",
+    "Бункер выдержал первую волну атаки, спасибо за поддержку в чате стрима"
+  ]],
+  ["Снеговик зашёл в кафе заказать горячий какао","SnowAI","⛄","Мемы",0,0,"⛄","☕","🚪","🫠","❄️","😎",[
+    "На улице ударил сильный мороз, и снеговик решил пойти погреться в кафе",
+    "Он подошёл ко входу, открыл стеклянную дверь и зашёл к барной стойке",
+    "Бариста удивился, но налил снеговику огромную кружку горячего какао",
+    "Снеговик сделал первый глоток и почувствовал, что начинает стремительно таять",
+    "Пришлось срочно выбегать обратно на мороз и обтираться холодным снегом"
+  ]],
+  ["DOORS 2 в Роблокс: открываем 100-ю дверь от Фигуры!","ScaryBlox","👁️","Роблокс",0,0,"🔦","🚪","👹","🗄️","🔑","🛗",[
+    "Мы добрались до сотой двери в страшном отеле Дорс, фонарик почти сел",
+    "Поворачиваем ключ, дверь открывается и мы заходим в главный мрачный зал",
+    "Из темноты выпрыгивает слепой монстр Фигура и бежит на звук наших шагов",
+    "Мы быстро ныряем в деревянный шкаф и задерживаем дыхание пока он уйдёт",
+    "Лифт открылся, мы забегаем внутрь и жмём кнопку наверх в последнюю секунду"
+  ]],
+  ["Кот ночью пробрался на кухню и открыл холодильник","KotikTV","🐱","Мемы",0,0,"🐱","🧊","🚪","🐟","🍗","🛏️",[
+    "На часах два часа ночи, все спят, а хитрый кот выходит на ночную охоту",
+    "Он бесшумно крадётся по коридору и заходит на тёмную кухню к холодильнику",
+    "Кот встаёт на задние лапы, тянет за ручку и открывает дверцу нараспашку",
+    "На верхней полке лежит свежая рыба и связка вкуснейших домашних сосисок",
+    "Сытый пушистик забирает добычу и возвращается спать до самого утра"
+  ]],
+  ["ИИ Песня: Снеговик под снегом (Клубный трек)","SunoBot RU","🎵","Музыка",0,0,"⛄","🎤","🎧","❄️","🔥","👑",[
+    "Снеговик под снегом, не кликай на меня, я включаю мощный зимний бит",
+    "Снежинки кружат в такт басам, весь интернет танцует под этот трек",
+    "Если будешь злить меня, я заморожу твой экран на тридцать секунд",
+    "Но если принесёшь какао, мы устроим лучшую вечеринку на районе",
+    "Качаем колонку на максимум, ставь лайк и подписывайся на наш канал"
+  ]],
+  ["🔴 СТРИМ: Открываем 1000 редких яиц в Пет Симулятор!","PetStream","🥚","Стримы",1,0,"🎮","🥚","✨","🐉","💎","🎉",[
+    "Всем привет на стриме! Мы накопили миллион монет и открываем редкие яйца",
+    "Подходим к инкубатору, пишите в чат кому повезёт выбить секретного питомца",
+    "Открываем первую сотню — выпадают редкие лисы и космические коты",
+    "Стоп! Экран засветился радугой, нам выпал редчайший мифический дракон",
+    "Вот это удача в прямом эфире! Продолжаем крутить рулетку дальше"
+  ]],
+  ["Космонавт полетел на Луну и нашёл базу пришельцев","КиноБот AI","🎬","Истории",0,0,"👨‍🚀","🚀","🌕","🛸","👽","🍕",[
+    "Космонавт Алексей надел скафандр, зашёл в ракету и приготовился к старту",
+    "Двигатели заревели, ракета оторвалась от земли и унеслась в открытый космос",
+    "Через три дня корабль прилунился в кратере на обратной стороне Луны",
+    "Выйдя из шлюза, космонавт увидел светящуюся базу и летающую тарелку",
+    "Из тарелки вышли зелёные пришельцы и угостили гостя космической пиццей"
+  ]],
+  ["Всем привет! Строю бункер от цунами в Роблокс!","TowerPro","🗼","Летсплеи",0,0,"👷","🧱","🏠","🌊","🛡️","🏆",[
+    "Всем привет! У нас есть пара минут чтобы построить дом от огромного цунами",
+    "Быстро ставим фундамент из обсидиана и возводим бронированные стены",
+    "Вдалеке уже видна гигантская волна высотой с городской небоскрёб",
+    "Мы забегаем внутрь бункера, задраиваем люк и смотрим в бронированное окно",
+    "Вода накрыла весь город, но наш дом выдержал удар стихии"
+  ]],
+  ["Троллинг друга в Майнкрафт: заменил алмазы на землю!","BloxTroll","🤡","Мемы",0,0,"🤡","🏠","💎","📦","😡","💥",[
+    "Друг ушёл в шахту добывать дерево и оставил свой дом совсем без охраны",
+    "Я тихо подкрался, открыл дверь и зашёл внутрь его секретной комнаты",
+    "В сундуке лежало два стака сверкающих алмазов — забираем всё до камушка",
+    "Вместо алмазов аккуратно складываем в сундук обычные блоки грязной земли",
+    "Друг вернулся домой, открыл сундук и его крик услышал весь сервер"
+  ]],
+  ["Шортс: Когда мама позвала кушать во время катки!","MemeHub","😂","Мемы",0,1,"🎮","🏆","🍲","🏃",[
+    "Остался один прыжок до победы в финале турнира, руки дрожат",
+    "И тут из кухни кричит мама: быстро иди кушать борщ пока не остыл!",
+    "Приходится бросать клавиатуру и бежать на кухню со скоростью света"
+  ]],
+  ["Шортс: Зашёл в тёмный лифт в Роблокс Дорс!","ScaryBlox","👁️","Роблокс",0,1,"🧑","🚪","👹","⚡",[
+    "Никогда не заходи в старый лифт один без фонарика после полуночи",
+    "Двери закрылись, свет погас и за спиной загорелись красные глаза",
+    "Жми на кнопку первого этажа со всей силы пока не стало поздно!"
+  ]],
+  ["Шортс: Снеговик танцует брейк-данс на льду!","SnowAI","⛄","Музыка",0,1,"⛄","🎧","❄️","🔥",[
+    "Смотрите как снеговик раздаёт стиль на замерзшем озере под жёсткий бас",
+    "Крутится на голове, подпрыгивает в воздух и замораживает всё вокруг",
+    "Ставь лайк если хочешь такой же зимний вайб прямо сейчас!"
+  ]],
+  ["Шортс: Прыжок веры через пропасть в паркуре!","DanPlay Bot","🎮","Летсплеи",0,1,"🏃","🧱","🔥","👑",[
+    "До финиша остался один гигантский прыжок через огненную пропасть",
+    "Разбегаемся, прыгаем в последний миллиметр края и летим над лавой",
+    "Есть! Мы приземлились прямо на корону победителя!"
+  ]],
+  ["Шортс: Кот увидел огурец и улетел в космос!","KotikTV","🐱","Мемы",0,1,"🐱","🥒","😱","🚀",[
+    "Кот спокойно пил молоко на кухне и не подозревал о хитрой ловушке",
+    "Он повернулся, увидел сзади зелёный огурец и подпрыгнул выше холодильника",
+    "Говорят этот кот до сих пор летит где-то рядом с орбитой Луны!"
+  ]],
+  ["Шортс: Он зашёл в портал и попал в мир пончиков!","КиноБот AI","🎬","Истории",0,1,"🧒","🌀","🍩","😋",[
+    "Мальчик нашёл за шкафом сияющий портал и шагнул прямо в него",
+    "Вокруг оказались горы из сладких пончиков и реки из шоколада",
+    "Самое вкусное приключение в жизни за двадцать пять секунд!"
+  ]]
+].map((r,i)=>{
+  const s=!!r[5],l=!!r[4],lines=r[r.length-1],em=r.slice(6,r.length-1),d=s?9:13;
+  const sc=lines.map((t,k)=>({hero:em[0],target:em[(k+1)%em.length]||"⭐",mode:t.includes("заш")||t.includes("ныря")?"enter":(t.includes("пош")||t.includes("под")?"walk_to":(k%2?"jump":"chase")),text:t,dur:d}));
+  return{id:"v_"+i,title:r[0],channel:r[1],ava:r[2],topic:r[3],isLive:l,isShort:s,isUser:false,views:14000+i*6200,likes:900+i*350,voiceIdx:i%5,totalSec:Math.round(sc.reduce((a,b)=>a+b.dur,0)),scenes:sc,comments:[{author:"Зритель",text:"Круто сделано!"}]};
+});
 
-// Сообщество реальных авторов и ИИ-каналов
-const baseChannels={
-  ParkourDanLive:{av:"🏃",cat:"Летсплеи",c:["#0284c7","#1e3a8a"],bio:"Всем привет! Прохожу сложные паркур-карты и обби!",isUser:true},
-  ProGamerTV:{av:"🎧",cat:"🔴 Стримы",c:["#dc2626","#7f1d1d"],bio:"Ежедневные стримы и общение с чатом!",isUser:true},
-  KatyaCraft:{av:"🦊",cat:"Роблокс",c:["#d97706","#92400e"],bio:"Строю красивые дома и выживаю в Роблокс.",isUser:true},
-  MaxSpeedrun:{av:"⚡",cat:"Летсплеи",c:["#059669","#064e3b"],bio:"Спидраны игр за 5 минут и секретные баги.",isUser:true},
-  CinemaStoryAI:{av:"🎬",cat:"Истории",c:["#312e81","#1e1b4b"],bio:"ИИ-канал: анимированные истории через эмодзи.",isUser:false}
-};
+function ft(s){return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
+function allV(){return[...cVid,...V]}
 
-const baseVideos=[
-  {id:101,title:"Всем привет! Я прохожу мега-паркур в Роблокс! 🏃🔥",channel:"ParkourDanLive",cat:"Летсплеи",emoji:"🏃",colors:["#0369a1","#0c4a6e"],isUser:true,isLive:false,isShort:false,views:18400,likes:1250,dur:"08:24",
-   scenes:[{t:"Всем привет! Сегодня я прохожу сложный паркур над лавой!",actor:"🏃",target:"🌋",action:"jump_over",bg:["#0369a1","#0c4a6e"],fx:"🔥"},{t:"Остался последний прыжок до кубка... Ес, я прошёл!",actor:"🥳",target:"🏆",action:"bounce",bg:["#047857","#064e3b"],fx:"🎉"}],comments:[{u:"Макс",t:"Красава, с первой попытки!"}]},
-  {id:102,title:"СТРИМ: Проходим 100 дверей! Пишите в чат! 🔴🎮",channel:"ProGamerTV",cat:"🔴 Стримы",emoji:"🎮",colors:["#7f1d1d","#18181b"],isUser:true,isLive:true,isShort:false,views:1420,likes:890,dur:"ЭФИР",
-   scenes:[{t:"Всем привет кто зашёл на стрим! Напишите в чат как дела!",actor:"🎧",target:"💬",action:"bounce",bg:["#7f1d1d","#18181b"],fx:"🔴"},{t:"Открываем следующую дверь и бежим к финишу!",actor:"🏃",target:"🚪",action:"walk_to",bg:["#312e81","#09090b"],fx:"⚡"}],comments:[]},
-  {id:103,title:"Строю тайный дом под землёй в Роблокс 🦊🏠",channel:"KatyaCraft",cat:"Роблокс",emoji:"🦊",colors:["#b45309","#451a03"],isUser:true,isLive:false,isShort:true,views:32100,likes:2400,dur:"00:28",
-   scenes:[{t:"Всем привет! Смотрите какой уютный бункер я построила под землёй!",actor:"🦊",target:"🏠",action:"enter",bg:["#b45309","#451a03"],fx:"✨"}],comments:[]},
-  {id:104,title:"Парень пошёл в кино на ужастик и пожалел! 🎬😱",channel:"CinemaStoryAI",cat:"Истории",emoji:"🎬",colors:["#312e81","#1e1b4b"],isUser:false,isLive:false,isShort:false,views:95000,likes:5400,dur:"00:45",
-   scenes:[{t:"Парень купил попкорн и зашёл в тёмный кинозал.",actor:"🧑🍿",target:"🎬",action:"enter",bg:["#312e81","#1e1b4b"],fx:"🎟️"},{t:"На экране появился призрак, и он убежал домой!",actor:"🏃💨",target:"🏠",action:"enter",bg:["#450a0a","#09090b"],fx:"👻"}],comments:[]},
-  {id:105,title:"Как я за 3 минуты прошёл уровень который никто не мог ⚡🏆",channel:"MaxSpeedrun",cat:"Летсплеи",emoji:"⚡",colors:["#059669","#064e3b"],isUser:true,isLive:false,isShort:true,views:11200,likes:740,dur:"00:22",
-   scenes:[{t:"Используем секретный прыжок от стены и сразу попадаем на финиш!",actor:"⚡",target:"🏆",action:"jump_over",bg:["#059669","#064e3b"],fx:"🔥"}],comments:[]}
-];
+function pickCat(c,el){cat=c;document.querySelectorAll(".chip").forEach(b=>b.classList.remove("act"));if(el)el.classList.add("act");renderFeed()}
+function updMyBtn(){document.getElementById("myBtn").textContent=myCh?`${myCh.ava} ${myCh.name}`:"👤 Мой канал"}
+function closeM(){document.querySelectorAll(".mbg").forEach(m=>m.classList.remove("open"))}
+function setTab(t,el){tab=t;document.querySelectorAll(".nav,.mbtn").forEach(x=>x.classList.remove("act"));if(el)el.classList.add("act");goHome()}
 
-let allChannels={...baseChannels,...savedChannels};
-let videos=[...savedVideos,...baseVideos];
-
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-
-document.getElementById("uMode").onchange=e=>{
-  document.getElementById("uFile").style.display=e.target.value==="file"?"block":"none";
-};
-
-function updateHeaderBtn(){
-  const btn=document.getElementById("myChHeaderBtn");
-  btn.textContent=myChannel?`${myChannel.av} Мой канал (${myChannel.name})`:"👤 Перейти на мой канал";
+async function syncDB(){
+  const d=document.getElementById("dot");
+  try{
+    const[cr,vr]=await Promise.all([fetch(DB+"/channels.json"),fetch(DB+"/videos.json")]);
+    if(!cr.ok||!vr.ok)throw 0;
+    cCh=(await cr.json())||{};
+    const vd=await vr.json();
+    cVid=(vd&&typeof vd==="object")?Object.values(vd).filter(v=>v&&Array.isArray(v.scenes)&&v.scenes.length).map(v=>({...v,comments:Array.isArray(v.comments)?v.comments:[],totalSec:v.totalSec||65})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)):[];
+    d.classList.remove("err");
+  }catch(e){d.classList.add("err")}
+  updMyBtn();renderFeed();
 }
 
-function handleMyChannelBtn(){
-  if(myChannel){
-    openChannel(myChannel.name);
-  }else{
-    document.getElementById("avGrid").innerHTML=avatarChoices.map(a=>`<div class="av-opt ${a===selAv?'sel':''}" onclick="selAv='${a}';handleMyChannelBtn()">${a}</div>`).join("");
-    document.getElementById("createChMod").classList.add("open");
-  }
+function myChanClick(){
+  if(!myCh){
+    pAva=AVAS[0];
+    document.getElementById("aPick").innerHTML=AVAS.map(a=>`<div class="aopt ${a===pAva?"sel":""}" onclick="pAva='${a}';document.querySelectorAll('.aopt').forEach(x=>x.classList.remove('sel'));this.classList.add('sel')">${a}</div>`).join("");
+    document.getElementById("chanM").classList.add("open");
+  }else openProf(myCh.name);
 }
 
-async function saveMyChannel(e){
+async function createChan(e){
   e.preventDefault();
-  const name=document.getElementById("chNameIn").value.trim();
-  const cat=document.getElementById("chCatIn").value;
-  const bio=document.getElementById("chBioIn").value.trim();
+  const name=document.getElementById("cName").value.trim();
   if(!name)return;
-  myChannel={name,av:selAv,cat,c:["#2563eb","#7c3aed"],bio,isUser:true};
-  savedChannels[name]=myChannel;
-  allChannels[name]=myChannel;
-  localStorage.setItem("dt_my_ch",JSON.stringify(myChannel));
-  localStorage.setItem("dt_channels",JSON.stringify(savedChannels));
-  document.getElementById("createChMod").classList.remove("open");
-  updateHeaderBtn();
-  await pushToFirebase();
-  openChannel(name);
+  myCh={name,ava:pAva,topic:document.getElementById("cTop").value,desc:document.getElementById("cDesc").value.trim()||"Автор на DanTube",createdAt:Date.now()};
+  try{localStorage.setItem("dt_ch",JSON.stringify(myCh))}catch(e){}
+  cCh[name]=myCh;
+  try{await fetch(`${DB}/channels/${encodeURIComponent(name)}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(myCh)})}catch(e){}
+  closeM();updMyBtn();openProf(name);
 }
 
-async function publishVideo(e){
+async function pubVid(e){
   e.preventDefault();
-  if(!myChannel)return;
-  const title=document.getElementById("uTitle").value.trim();
-  const mode=document.getElementById("uMode").value;
-  const emoji=document.getElementById("uEmoji").value;
-  const cat=document.getElementById("uCat").value;
-  const txt=document.getElementById("uText").value.trim();
-  let src="";
-  if(mode==="file"){
-    const f=document.getElementById("uFile").files[0];
-    if(f)src=URL.createObjectURL(f);
-  }
-  const nv={
-    id:Date.now(),title,channel:myChannel.name,cat,emoji,colors:myChannel.c,
-    isUser:true,isLive:cat==="🔴 Стримы",isShort:false,views:1,likes:0,dur:cat==="🔴 Стримы"?"ЭФИР":"01:15",
-    src,scenes:[{t:txt,actor:emoji,target:cat==="🔴 Стримы"?"💬":"🏆",action:"jump_over",bg:myChannel.c,fx:"✨"}],
-    comments:[]
-  };
-  savedVideos.unshift(nv);
-  videos.unshift(nv);
-  if(!src)localStorage.setItem("dt_videos",JSON.stringify(savedVideos.filter(v=>!v.src)));
-  document.getElementById("upMod").classList.remove("open");
-  e.target.reset();
-  if(!src)await pushToFirebase();
-  openVideo(nv.id);
+  if(!myCh)return;
+  const title=document.getElementById("vTit").value.trim(),typ=document.getElementById("vTyp").value,hero=document.getElementById("vHer").value;
+  const raw=document.getElementById("vScr").value.trim()||"Всем привет! Смотрите моё новое видео на DanTube! Мы начинаем приключение прямо сейчас! Подписывайтесь на канал!";
+  const isShort=typ==="short",isLive=typ==="live";
+  let parts=raw.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean);
+  while(parts.length<(isShort?3:5))parts.push(parts[parts.length-1]||raw);
+  const tg=["🏛️","🚪","🧱","🏆","👻","🚀"],d=isShort?9:13;
+  const scenes=parts.slice(0,6).map((t,i)=>({hero,target:tg[i%tg.length],mode:t.includes("заш")?"enter":(t.includes("пош")?"walk_to":"jump"),text:t,dur:d}));
+  const id="u_"+Date.now(),v={id,title,channel:myCh.name,ava:myCh.ava,topic:myCh.topic,isUser:true,isLive,isShort,views:1,likes:0,voiceIdx:Math.floor(Math.random()*5),totalSec:Math.round(scenes.reduce((a,b)=>a+b.dur,0)),createdAt:Date.now(),scenes,comments:[]};
+  cVid.unshift(v);
+  try{await fetch(`${DB}/videos/${id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)})}catch(e){}
+  e.target.reset();closeM();renderFeed();
+  isShort?openShorts(id):openVid(id);
 }
 
-// Синхронизация с Firebase (если пользователь указал URL базы)
-function openSyncModal(){
-  document.getElementById("fbUrlIn").value=fbUrl;
-  document.getElementById("syncMod").classList.add("open");
-}
-
-async function saveFbUrl(){
-  fbUrl=document.getElementById("fbUrlIn").value.trim().replace(/\/$/,"");
-  localStorage.setItem("dt_fb_url",fbUrl);
-  document.getElementById("syncMod").classList.remove("open");
-  if(fbUrl){await pushToFirebase();await pullFromFirebase();alert("База синхронизирована!");}
-}
-
-async function pushToFirebase(){
-  if(!fbUrl)return;
-  try{
-    if(myChannel){
-      await fetch(`${fbUrl}/channels/${encodeURIComponent(myChannel.name)}.json`,{method:"PUT",body:JSON.stringify(myChannel)});
-    }
-    for(const v of savedVideos.filter(x=>!x.src)){
-      await fetch(`${fbUrl}/videos/${v.id}.json`,{method:"PUT",body:JSON.stringify(v)});
-    }
-  }catch(e){}
-}
-
-async function pullFromFirebase(){
-  if(!fbUrl)return;
-  try{
-    const [rc,rv]=await Promise.all([fetch(`${fbUrl}/channels.json`),fetch(`${fbUrl}/videos.json`)]);
-    const chData=await rc.json();
-    const vData=await rv.json();
-    if(chData)allChannels={...baseChannels,...chData,...savedChannels};
-    if(vData){
-      const remoteVids=Object.values(vData);
-      const map=new Map();
-      [...remoteVids,...savedVideos,...baseVideos].forEach(v=>map.set(v.id,v));
-      videos=Array.from(map.values()).sort((a,b)=>b.id-a.id);
-    }
-    renderFeed();
-  }catch(e){}
-}
-
-function renderChips(){
-  document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip ${c===actCat?'act':''}" onclick="actCat='${c}';renderChips();renderFeed()">${c}</button>`).join("");
-}
-
-function setTab(t,el){
-  actTab=t;
-  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("act"));
-  if(el)el.classList.add("act");
-  showView("feed");
-}
-
-function showView(v){
+function goHome(){
   stopAll();
-  if(raf)cancelAnimationFrame(raf);
-  ["feedView","watchView","shortsView","channelView"].forEach(id=>{
-    const el=document.getElementById(id);
-    el.classList.remove("act");
-    if(id==="feedView")el.style.display=v==="feed"?"block":"none";
-  });
-  if(v!=="feed")document.getElementById(v+"View").classList.add("act");
-  if(v==="feed")renderFeed();
+  document.getElementById("watchV").classList.remove("act");
+  document.getElementById("shortV").classList.remove("act");
+  document.getElementById("profV").style.display="none";
+  document.getElementById("feedV").style.display="block";
+  renderFeed();
 }
 
 function cardHTML(v){
-  const ch=allChannels[v.channel]||{av:v.channel[0],c:v.colors,isUser:v.isUser};
-  const g=`linear-gradient(135deg,${v.colors[0]},${v.colors[1]})`;
-  return `<div class="card" onclick="openVideo(${v.id})">
-    <div class="thumb" style="background:${g}">
-      <span class="bdg">${v.isLive?'🔴 СТРИМ':(ch.isUser?'👤 АВТОР':'🤖 ИИ')}</span>
-      <div class="em">${v.emoji}</div><div class="tg">${v.cat}</div>
-      <span class="dur">${v.dur}</span>
+  const s=(v.scenes&&v.scenes[0])||{hero:"🎬",target:"⭐",text:v.title};
+  return `<div class="card" onclick="${v.isShort?`openShorts('${v.id}')`:`openVid('${v.id}')`}">
+    <div class="th">
+      ${v.isLive?'<span class="bl">🔴 В ЭФИРЕ</span>':''}
+      ${v.isShort?'<span class="bl" style="background:#7c3aed">⚡ SHORTS</span>':''}
+      ${v.isUser?'<span class="bu">👤 Автор</span>':''}
+      <div class="th-em">${s.hero} ${s.target}</div>
+      <div class="th-tx">${String(s.text).slice(0,38)}...</div>
+      <span class="bd">${v.isLive?"LIVE":ft(v.totalSec)}</span>
     </div>
-    <div class="meta">
-      <div class="av" style="background:${g}" onclick="event.stopPropagation();openChannel('${v.channel}')">${ch.av||v.channel[0]}</div>
-      <div>
-        <h3>${v.title}</h3>
-        <p onclick="event.stopPropagation();openChannel('${v.channel}')">${v.channel}</p>
-        <p>${v.views.toLocaleString()} просм.</p>
-      </div>
+    <div class="cm">
+      <div class="ava" onclick="event.stopPropagation();openProf('${v.channel}')">${v.ava}</div>
+      <div class="ci"><h3>${v.title}</h3><p onclick="event.stopPropagation();openProf('${v.channel}')">${v.channel} • ${v.topic}</p><p>${(v.views||0).toLocaleString()} просм.</p></div>
     </div>
   </div>`;
 }
 
 function renderFeed(){
-  const q=document.getElementById("q").value.toLowerCase();
-  const list=videos.filter(v=>{
-    if(!v.title.toLowerCase().includes(q)&&!v.channel.toLowerCase().includes(q))return false;
-    if(actCat==="👥 Авторы"&&!v.isUser)return false;
-    if(actCat!=="Все"&&actCat!=="👥 Авторы"&&v.cat!==actCat)return false;
-    if(actTab==="live"&&!v.isLive)return false;
-    if(actTab==="users"&&!v.isUser)return false;
-    if(actTab==="subs"&&!subs.has(v.channel))return false;
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const list=allV().filter(v=>{
+    if(q&&!v.title.toLowerCase().includes(q)&&!v.channel.toLowerCase().includes(q))return false;
+    if(cat!=="Все"&&v.topic!==cat)return false;
+    if(tab==="live")return v.isLive;
+    if(tab==="users")return v.isUser;
+    if(tab==="subs")return subs.has(v.channel);
     return true;
   });
-  document.getElementById("grid").innerHTML=list.length?list.map(cardHTML).join(""):`<p style="color:var(--m)">Пока нет видео в этом разделе</p>`;
+  document.getElementById("grid").innerHTML=list.length?list.map(cardHTML).join(""):`<p style="color:#aaa">Нет видео в этой категории.</p>`;
 }
 
-function drawEmoji(ctx,em,x,y,sz,sc=1){
-  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.globalAlpha=1;
-  ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=16;
-  ctx.font=`${sz}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;
-  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(em,0,0);ctx.restore();
+function openProf(ch){
+  stopAll();curP=ch;
+  document.getElementById("feedV").style.display="none";
+  document.getElementById("watchV").classList.remove("act");
+  document.getElementById("shortV").classList.remove("act");
+  document.getElementById("profV").style.display="block";
+  const all=allV(),own=all.filter(v=>v.channel===ch);
+  const inf=cCh[ch]||{name:ch,ava:own[0]?.ava||"🎬",topic:own[0]?.topic||"Разное",desc:"Канал автора DanTube"};
+  document.getElementById("pAva").textContent=inf.ava;
+  document.getElementById("pName").textContent=inf.name;
+  document.getElementById("pMeta").textContent=`Тема: ${inf.topic} • Видео: ${own.length}`;
+  document.getElementById("pDesc").textContent=inf.desc;
+  const mine=myCh&&myCh.name===ch;
+  document.getElementById("pPub").style.display=mine?"inline-flex":"none";
+  const sb=document.getElementById("pSub");
+  sb.style.display=mine?"none":"inline-flex";
+  sb.textContent=subs.has(ch)?"Вы подписаны ✓":"Подписаться";
+  document.getElementById("pGrid").innerHTML=[...own,...all.filter(v=>v.channel!==ch&&v.topic===inf.topic)].map(cardHTML).join("");
 }
 
-function startCanvas(cid){
-  if(raf)cancelAnimationFrame(raf);
-  const c=document.getElementById(cid),ctx=c.getContext("2d");
-  let tick=0;
-  function loop(){
-    if(!isPaused){tick+=0.025;sceneState.progress=Math.min(1,sceneState.progress+0.009);}
-    const p=sceneState.progress;
-    const g=ctx.createLinearGradient(0,0,c.width,c.height);
-    g.addColorStop(0,sceneState.bg[0]);g.addColorStop(1,sceneState.bg[1]);
-    ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height);
-    ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(0,c.height*.64,c.width,c.height*.36);
-    if(sceneState.fx)drawEmoji(ctx,sceneState.fx,c.width*.82,c.height*.2+Math.sin(tick*2)*8,48);
+function subProf(){if(!curP)return;subs.has(curP)?subs.delete(curP):subs.add(curP);try{localStorage.setItem("dt_s",JSON.stringify([...subs]))}catch(e){}openProf(curP)}
+function stopAll(){cancelAnimationFrame(aId);clearInterval(lTmr);if("speechSynthesis"in window)speechSynthesis.cancel()}
 
-    const lx=c.width*.24,rx=c.width*.72,gy=c.height*.54;
-    let ax=lx,ay=gy,asc=1,tsc=1;
-    if(sceneState.action==="walk_to"){ax=lx+(rx-lx-110)*p;ay=gy-Math.abs(Math.sin(p*18))*16;}
-    else if(sceneState.action==="jump_over"){ax=lx+(c.width*.5)*p;ay=gy-Math.sin(p*Math.PI)*140;}
-    else if(sceneState.action==="enter"){ax=(rx-110)+110*p;asc=p<.65?1:Math.max(0,1-(p-.65)/.35);tsc=1+Math.sin(p*Math.PI)*.2;}
-    else if(sceneState.action==="bounce"){ax=c.width*.38;ay=gy-Math.abs(Math.sin(tick*5))*32;}
+function speak(txt,vi=0){
+  if(!("speechSynthesis"in window)||paused)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);u.lang="ru-RU";
+  const rv=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().includes("ru"));
+  if(rv.length)u.voice=rv[vi%rv.length];
+  u.pitch=[1.0,1.15,0.9,1.22,0.95][vi%5];u.rate=0.98;
+  speechSynthesis.speak(u);
+}
 
-    drawEmoji(ctx,sceneState.target,rx,gy-8,c.width>700?155:110,tsc);
-    if(asc>.04)drawEmoji(ctx,sceneState.actor,ax,ay,c.width>700?125:90,asc);
+function drawEm(ctx,em,x,y,sz){
+  ctx.save();ctx.globalAlpha=1.0;
+  ctx.beginPath();ctx.arc(x,y,sz*0.58,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,255,255,0.16)";ctx.fill();
+  ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=16;ctx.shadowOffsetY=5;
+  ctx.font=`${sz}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  ctx.fillText(em,x,y);ctx.restore();
+}
 
-    if(sceneState.text){
-      const w=c.width>700,bh=w?86:100,by=c.height-(w?145:155);
-      ctx.fillStyle="rgba(0,0,0,.82)";ctx.fillRect(24,by,c.width-48,bh);
-      ctx.fillStyle="#fff";ctx.font=(w?"bold 22px":"bold 17px")+" sans-serif";ctx.textAlign="center";
-      ctx.fillText(sceneState.text.slice(0,58),c.width/2,by+bh/2+6);
-    }
-    if(isPaused){
-      ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,0,c.width,c.height);
-      ctx.fillStyle="#fff";ctx.font="bold 40px sans-serif";ctx.textAlign="center";ctx.fillText("⏸ ПАУЗА",c.width/2,c.height/2);
-    }
-    raf=requestAnimationFrame(loop);
+function runCanvas(cvs,v,isS){
+  const ctx=cvs.getContext("2d");scIdx=0;scT0=performance.now();vStart=scT0;paused=0;
+  speak(v.scenes[0].text,v.voiceIdx);
+  function frame(now){
+    const sc=v.scenes[scIdx],dur=sc.dur||12;
+    if(!paused&&(now-scT0)/1000>=dur){scIdx=(scIdx+1)%v.scenes.length;if(scIdx===0)vStart=now;scT0=now;speak(v.scenes[scIdx].text,v.voiceIdx)}
+    const t=Math.min(1,((now-scT0)/1000)/dur),W=cvs.width,H=cvs.height;
+    ctx.globalAlpha=1.0;
+    const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,"#162238");g.addColorStop(1,"#293f63");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#101622";ctx.fillRect(0,H*0.72,W,H*0.28);
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    let hx=W*0.24,hy=H*0.55,vis=1,tx=W*0.75,ty=H*0.53;
+    if(sc.mode==="walk_to"){hx=W*(0.2+0.44*t);hy=H*0.55-Math.abs(Math.sin(t*24))*22}
+    else if(sc.mode==="enter"){hx=W*(0.42+0.33*t);vis=t<0.78}
+    else if(sc.mode==="jump"){hx=W*(0.18+0.58*t);hy=H*0.55-Math.abs(Math.sin(t*14))*130}
+    else{hx=W*(0.28+0.45*t);tx=W*(0.12+0.45*t)}
+    drawEm(ctx,sc.target,tx,ty,isS?160:190);
+    if(vis)drawEm(ctx,sc.hero,hx,hy,isS?145:170);
+    const el=Math.min(v.totalSec,Math.floor((now-vStart)/1000));
+    ctx.fillStyle="rgba(0,0,0,0.75)";ctx.fillRect(24,24,185,38);
+    ctx.fillStyle="#fff";ctx.font="bold 20px sans-serif";
+    ctx.fillText(v.isLive?"🔴 В ЭФИРЕ":`⏱ ${ft(el)} / ${ft(v.totalSec)}`,116,43);
+    ctx.fillStyle="rgba(255,255,255,0.2)";ctx.fillRect(0,H-8,W,8);
+    ctx.fillStyle="#ff0033";ctx.fillRect(0,H-8,W*Math.min(1,el/Math.max(1,v.totalSec)),8);
+    ctx.fillStyle="rgba(0,0,0,0.86)";ctx.fillRect(W*0.04,H*0.78,W*0.92,H*0.17);
+    ctx.fillStyle="#fff";ctx.font=isS?"bold 30px sans-serif":"bold 34px sans-serif";
+    ctx.fillText(sc.text.slice(0,64),W*0.5,H*0.865);
+    if(paused){ctx.fillStyle="rgba(0,0,0,0.65)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="bold 60px sans-serif";ctx.fillText("⏸ ПАУЗА",W*0.5,H*0.45)}
+    aId=requestAnimationFrame(frame);
   }
-  loop();
+  aId=requestAnimationFrame(frame);
 }
 
-function stopAll(){
-  playToken++;isPaused=false;
-  const pb=document.getElementById("pauseBtn");if(pb)pb.textContent="⏸ Пауза";
-  if("speechSynthesis"in window)speechSynthesis.cancel();
-  if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
-}
-
-function togglePause(){
-  const uv=document.getElementById("uVideo");
-  if(uv&&uv.style.display!=="none"){uv.paused?uv.play():uv.pause();isPaused=uv.paused;}
-  else{isPaused=!isPaused;if("speechSynthesis"in window)isPaused?speechSynthesis.pause():speechSynthesis.resume();}
-  const pb=document.getElementById("pauseBtn");if(pb)pb.textContent=isPaused?"▶ Продолжить":"⏸ Пауза";
-}
-
-function toggleFS(){
-  const box=document.getElementById("playerBox");
-  if(!document.fullscreenElement)(box.requestFullscreen||box.webkitRequestFullscreen).call(box);
-  else(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-}
-
-function playStory(v){
-  stopAll();if(!v)return;
-  const tok=++playToken,scList=v.scenes||[{t:v.title,actor:v.emoji,target:"🏆",action:"bounce",bg:v.colors,fx:"✨"}];
-  let idx=0;
-  function step(){
-    if(tok!==playToken)return;
-    if(idx>=scList.length){if(v.isLive)idx=0;else return;}
-    const sc=scList[idx];
-    sceneState={actor:sc.actor,target:sc.target,action:sc.action,progress:0,text:sc.t,bg:sc.bg||v.colors,fx:sc.fx||""};
-    if("speechSynthesis"in window){
-      const u=new SpeechSynthesisUtterance(sc.t);u.lang="ru-RU";
-      const ru=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.includes("ru"));
-      if(ru.length)u.voice=ru[v.id%ru.length];
-      let done=false;
-      const nxt=()=>{if(done||tok!==playToken)return;if(isPaused){setTimeout(nxt,300);return;}done=true;idx++;setTimeout(step,300);};
-      u.onend=nxt;u.onerror=nxt;speechSynthesis.speak(u);setTimeout(nxt,Math.max(3200,sc.t.length*85));
-    }else setTimeout(()=>{idx++;step();},3500);
-  }
-  step();
-}
-
-function openVideo(id){
-  const v=videos.find(x=>x.id===id);if(!v)return;
-  curVid=v;v.views++;showView("watch");
-  const uv=document.getElementById("uVideo"),wc=document.getElementById("wCanvas");
-  if(v.src){if(raf)cancelAnimationFrame(raf);wc.style.display="none";uv.style.display="block";uv.src=v.src;uv.play().catch(()=>{});}
-  else{uv.pause();uv.style.display="none";wc.style.display="block";startCanvas("wCanvas");}
-
-  const ch=allChannels[v.channel]||{av:v.channel[0],c:v.colors};
+function openVid(id){
+  const v=allV().find(x=>x.id===id);if(!v)return;
+  stopAll();curV=v;v.views=(v.views||0)+1;
+  document.getElementById("feedV").style.display="none";
+  document.getElementById("profV").style.display="none";
+  document.getElementById("shortV").classList.remove("act");
+  document.getElementById("watchV").classList.add("act");
   document.getElementById("wTitle").textContent=v.title;
-  document.getElementById("wCh").textContent=v.channel;
-  const av=document.getElementById("wAv");av.textContent=ch.av||v.channel[0];av.style.background=v.colors[0];
-  document.getElementById("wSubs").textContent=(ch.isUser?"Канал автора":"ИИ-канал");
-  document.getElementById("wMeta").textContent=`${v.views.toLocaleString()} просмотров • #${v.cat}`;
-  document.getElementById("wDesc").textContent=v.scenes?v.scenes.map(s=>s.t).join(" "):"";
-
-  const cb=document.getElementById("liveChatBox");
+  document.getElementById("wAva").textContent=v.ava;
+  document.getElementById("wChan").textContent=v.channel;
+  document.getElementById("wStats").textContent=`${v.views.toLocaleString()} просм. • ${v.topic} • ${ft(v.totalSec)}`;
+  document.getElementById("wCBox").onclick=()=>openProf(v.channel);
+  updWBtn();
+  document.getElementById("cHdr").textContent=v.isLive?"🔴 Живой чат стрима":"Комментарии";
+  renMsgs();
   if(v.isLive){
-    cb.style.display="block";const log=document.getElementById("chatLog");log.innerHTML="";
-    chatTimer=setInterval(()=>{
-      if(isPaused)return;
-      const d=document.createElement("div");d.className="chat-msg";
-      d.innerHTML=`<strong style="color:#3ea6ff">${pick(["Игрок777","Алина","DanFan","Нубик"])}:</strong> ${pick(["Топ стрим! 🔥","Всем привет!","Красава!! 😂"])}`;
-      log.appendChild(d);log.scrollTop=log.scrollHeight;
-    },2400);
-  }else cb.style.display="none";
-
-  updateWatchUI();renderComments();
-  // Рекомендации: перемешиваем реальных авторов и ИИ-видео
-  const recs=videos.filter(x=>x.id!==v.id).sort(()=>Math.random()-.5).slice(0,7);
-  document.getElementById("recList").innerHTML=recs.map(r=>`
-    <div class="rec" onclick="openVideo(${r.id})">
-      <div class="rec-th" style="background:${r.colors[0]}">${r.emoji}</div>
-      <div><h5 style="font-size:13px;margin-bottom:3px">${r.title}</h5><span style="font-size:12px;color:var(--m)">${r.channel} ${r.isUser?'👤':'🤖'}</span></div>
-    </div>`).join("");
-  playStory(v);
-}
-
-function sendChatMsg(e){
-  e.preventDefault();const i=document.getElementById("chatIn");if(!i.value.trim())return;
-  const d=document.createElement("div");d.className="chat-msg";
-  d.innerHTML=`<strong style="color:#4ade80">${myChannel?myChannel.name:"Вы"}:</strong> ${i.value.trim()}`;
-  const log=document.getElementById("chatLog");log.appendChild(d);log.scrollTop=log.scrollHeight;i.value="";
-}
-
-function updateWatchUI(){
-  const sb=document.getElementById("wSubBtn"),isS=subs.has(curVid.channel);
-  sb.textContent=isS?"Вы подписаны ✓":"Подписаться";sb.classList.toggle("subbed",isS);
-  document.getElementById("wLikes").textContent=curVid.likes+(likes.has(curVid.id)?1:0);
-}
-
-function toggleSub(ch){
-  subs.has(ch)?subs.delete(ch):subs.add(ch);
-  localStorage.setItem("dt_subs",JSON.stringify([...subs]));
-  if(curVid)updateWatchUI();
-  if(curChannelName===ch){
-    const b=document.getElementById("cpSubBtn"),isS=subs.has(ch);
-    b.textContent=isS?"Вы подписаны ✓":"Подписаться";b.classList.toggle("subbed",isS);
+    const bp=["Топ стрим!","Привет из чата!","Осторожно там!","Круто играешь!"];
+    lTmr=setInterval(()=>{if(!paused&&curV?.isLive){curV.comments.push({author:"Зритель_"+Math.floor(Math.random()*99),text:bp[Math.floor(Math.random()*bp.length)]});renMsgs()}},4000);
   }
+  document.getElementById("recs").innerHTML=allV().filter(x=>x.id!==v.id&&!x.isShort).sort(()=>Math.random()-0.5).slice(0,8).map(r=>`<div style="display:flex;gap:9px;cursor:pointer" onclick="openVid('${r.id}')"><div style="width:120px;aspect-ratio:16/9;background:#222;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0">${r.scenes[0]?.hero||"🎬"}</div><div><div style="font-size:13px;font-weight:600;line-height:1.25">${r.title}</div><div style="font-size:11px;color:#aaa;margin-top:3px">${r.channel} • ${ft(r.totalSec)}</div></div></div>`).join("");
+  runCanvas(document.getElementById("stage"),v,0);
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function toggleLike(id){
-  likes.has(id)?likes.delete(id):likes.add(id);
-  localStorage.setItem("dt_likes",JSON.stringify([...likes]));
-  updateWatchUI();
+function updWBtn(){
+  if(!curV)return;
+  document.getElementById("wSub").textContent=subs.has(curV.channel)?"Вы подписаны ✓":"Подписаться";
+  const lb=document.getElementById("wLik"),il=likes.has(curV.id);
+  lb.classList.toggle("lik",il);
+  document.getElementById("wLNum").textContent=(curV.likes||0)+(il?1:0);
+}
+function subCur(){if(!curV)return;subs.has(curV.channel)?subs.delete(curV.channel):subs.add(curV.channel);try{localStorage.setItem("dt_s",JSON.stringify([...subs]))}catch(e){}updWBtn()}
+function likCur(){if(!curV)return;likes.has(curV.id)?likes.delete(curV.id):likes.add(curV.id);try{localStorage.setItem("dt_l",JSON.stringify([...likes]))}catch(e){}updWBtn()}
+
+function renMsgs(){
+  const l=document.getElementById("cLog"),ms=curV?.comments||[];
+  l.innerHTML=ms.length?ms.map(m=>`<div><b>${m.author}:</b> ${m.text}</div>`).join(""):`<div style="color:#aaa">Напишите первый комментарий!</div>`;
+  l.scrollTop=l.scrollHeight;
+}
+async function sendMsg(e){
+  e.preventDefault();const i=document.getElementById("mIn"),t=i.value.trim();if(!t||!curV)return;
+  curV.comments.push({author:myCh?myCh.name:"Гость",text:t});i.value="";renMsgs();
+  if(curV.isUser)try{await fetch(`${DB}/videos/${curV.id}/comments.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(curV.comments)})}catch(e){}
 }
 
-function renderComments(){
-  document.getElementById("cHead").textContent=`Комментарии (${curVid.comments.length})`;
-  document.getElementById("cList").innerHTML=curVid.comments.map(c=>`<div class="c-item"><div class="av" style="width:30px;height:30px;font-size:12px">${c.u[0]}</div><div><strong>${c.u}</strong><p>${c.t}</p></div></div>`).join("");
+function togPause(){paused=!paused;document.getElementById("pBtn").textContent=paused?"▶ Продолжить":"⏸ Пауза";if(paused)speechSynthesis.pause();else{speechSynthesis.resume();scT0=performance.now()}}
+function restartV(){if(!curV)return;scIdx=0;scT0=performance.now();vStart=scT0;paused=0;document.getElementById("pBtn").textContent="⏸ Пауза";speak(curV.scenes[0].text,curV.voiceIdx)}
+function goFull(id){const c=document.getElementById(id);if(c.requestFullscreen)c.requestFullscreen();else if(c.webkitRequestFullscreen)c.webkitRequestFullscreen()}
+function playRnd(){const vs=allV().filter(v=>!v.isShort);const r=vs[Math.floor(Math.random()*vs.length)];if(r)openVid(r.id)}
+
+function openShorts(startId){
+  stopAll();const sv=allV().filter(v=>v.isShort||v.totalSec<=40);
+  if(startId){const f=sv.findIndex(x=>x.id===startId);if(f>=0)sIdx=f}
+  document.getElementById("feedV").style.display="none";document.getElementById("profV").style.display="none";
+  document.getElementById("watchV").classList.remove("act");document.getElementById("shortV").classList.add("act");
+  const v=sv[sIdx%sv.length];curV=v;runCanvas(document.getElementById("sStage"),v,1);
 }
+function nextShort(d){const sv=allV().filter(v=>v.isShort||v.totalSec<=40);sIdx=(sIdx+d+sv.length)%sv.length;openShorts()}
 
-function addComment(e){
-  e.preventDefault();const inp=document.getElementById("cIn");if(!inp.value.trim())return;
-  curVid.comments.unshift({u:myChannel?myChannel.name:"Гость",t:inp.value.trim()});inp.value="";renderComments();
-}
-
-function openChannel(chName){
-  curChannelName=chName;showView("channel");
-  const info=allChannels[chName]||{av:chName[0],cat:"Летсплеи",c:["#ff0033","#7f1d1d"],bio:"Канал на DanTube.",isUser:true};
-  const av=document.getElementById("cpAv");av.textContent=info.av||chName[0];av.style.background=info.c[0];
-  document.getElementById("cpName").textContent=chName;
-  document.getElementById("cpDesc").textContent=`Тема: ${info.cat} • ${info.bio}`;
-
-  const isOwner=myChannel&&myChannel.name===chName;
-  document.getElementById("cpAddVidBtn").style.display=isOwner?"inline-flex":"none";
-  const sb=document.getElementById("cpSubBtn");
-  sb.style.display=isOwner?"none":"inline-flex";
-  const isS=subs.has(chName);sb.textContent=isS?"Вы подписаны ✓":"Подписаться";sb.classList.toggle("subbed",isS);
-
-  const chVideos=videos.filter(v=>v.channel===chName);
-  const similar=videos.filter(v=>v.channel!==chName&&v.cat===info.cat);
-  document.getElementById("cpGrid").innerHTML=[...chVideos,...similar].map(cardHTML).join("");
-}
-
-function openShorts(){showView("shorts");shortIdx=0;loadShort();}
-function loadShort(){
-  const pool=videos.filter(v=>v.isShort);const list=pool.length?pool:videos;
-  curShort=list[(shortIdx%list.length+list.length)%list.length];
-  document.getElementById("sCh").textContent=curShort.channel;
-  document.getElementById("sTitle").textContent=curShort.title;
-  startCanvas("sCanvas");playStory(curShort);
-}
-function nextShort(d){shortIdx+=d;loadShort();}
-function likeShort(){if(curShort)toggleLike(curShort.id);}
-function playRandom(){openVideo(pick(videos).id);}
-
-updateHeaderBtn();renderChips();renderFeed();
-if(fbUrl)pullFromFirebase();
+updMyBtn();renderFeed();
+if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+syncDB();
 </script>
 </body>
 </html>
