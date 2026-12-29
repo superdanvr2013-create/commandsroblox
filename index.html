@@ -72,168 +72,36 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 .lbl{font-size:11px;color:var(--m);margin-bottom:-4px}
 #status{font-size:11px;color:#4ade80;padding:2px 8px;background:#14532d55;border-radius:10px}
 
-/* Новые стили для записей и подписчиков */
-.posts-section {
-    display: none;
-    max-width: 800px;
-    margin: 20px auto;
-    padding: 0 14px;
-}
-.post-card {
-    background: var(--bg2);
-    border: 1px solid var(--b);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 16px;
-}
-.post-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-.post-author {
-    font-weight: 700;
-    cursor: pointer;
-    color: var(--a);
-}
-.post-author:hover {
-    text-decoration: underline;
-}
-.post-time {
-    font-size: 12px;
-    color: var(--m);
-}
-.post-content {
-    line-height: 1.5;
-    margin-bottom: 12px;
-}
-.poll-container {
-    background: var(--bg3);
-    border-radius: 10px;
-    padding: 12px;
-    margin-top: 8px;
-}
-.poll-option {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px;
-    margin-bottom: 6px;
-    background: var(--bg);
-    border-radius: 6px;
-    cursor: pointer;
-}
-.poll-option:hover {
-    background: var(--bg2);
-}
-.poll-bar {
-    flex: 1;
-    height: 6px;
-    background: var(--b);
-    border-radius: 3px;
-    margin: 0 10px;
-    overflow: hidden;
-}
-.poll-progress {
-    height: 100%;
-    background: var(--a);
-    border-radius: 3px;
-}
-.create-post {
-    background: var(--bg2);
-    border: 1px solid var(--b);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 20px;
-}
-.subscriber-count {
-    font-size: 14px;
-    color: var(--m);
-    margin-left: 8px;
-}
+/* Новые стили */
+.posts-section { display: none; max-width: 800px; margin: 20px auto; padding: 0 14px; }
+.post-card { background: var(--bg2); border: 1px solid var(--b); border-radius: 14px; padding: 16px; margin-bottom: 16px; position: relative; }
+.post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.post-author { font-weight: 700; cursor: pointer; color: var(--a); }
+.post-author:hover { text-decoration: underline; }
+.post-time { font-size: 12px; color: var(--m); }
+.post-content { line-height: 1.5; margin-bottom: 12px; }
+.poll-container { background: var(--bg3); border-radius: 10px; padding: 12px; margin-top: 8px; }
+.poll-option { display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: var(--bg); border-radius: 6px; cursor: pointer; }
+.poll-option:hover { background: var(--bg2); }
+.poll-bar { flex: 1; height: 6px; background: var(--b); border-radius: 3px; margin: 0 10px; overflow: hidden; }
+.poll-progress { height: 100%; background: var(--a); border-radius: 3px; }
+.create-post { background: var(--bg2); border: 1px solid var(--b); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+.subscriber-count { font-size: 14px; color: var(--m); margin-left: 8px; }
 
-/* Стили для Shorts интерфейса */
-.shorts-overlay {
-    position: absolute;
-    right: 10px;
-    bottom: 100px;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    z-index: 20;
-}
-.shorts-action-btn {
-    background: rgba(0,0,0,0.6);
-    border: none;
-    color: white;
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    cursor: pointer;
-    backdrop-filter: blur(4px);
-}
-.shorts-action-btn:hover {
-    background: rgba(255,0,51,0.8);
-}
-.shorts-info {
-    position: absolute;
-    bottom: 20px;
-    left: 15px;
-    right: 70px;
-    z-index: 20;
-}
-.shorts-author {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-    cursor: pointer;
-}
-.shorts-author-name {
-    font-weight: bold;
-    color: white;
-}
-.shorts-title {
-    color: white;
-    font-size: 14px;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-}
-.shorts-controls {
-    position: absolute;
-    bottom: 10px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    z-index: 20;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-.sframe:hover .shorts-controls {
-    opacity: 1;
-}
-.toast {
-    position: fixed;
-    bottom: 80px;
-    right: 20px;
-    background: var(--bg2);
-    border: 1px solid var(--b);
-    border-radius: 10px;
-    padding: 12px 16px;
-    z-index: 100;
-    display: none;
-    animation: slideIn 0.3s ease;
-}
-@keyframes slideIn {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-}
+/* Shorts UI */
+.shorts-overlay { position: absolute; right: 10px; bottom: 100px; display: flex; flex-direction: column; gap: 15px; z-index: 20; }
+.shorts-action-btn { background: rgba(0,0,0,0.6); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; backdrop-filter: blur(4px); }
+.shorts-action-btn:hover { background: rgba(255,0,51,0.8); }
+.shorts-info { position: absolute; bottom: 20px; left: 15px; right: 70px; z-index: 20; }
+.shorts-author { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; }
+.shorts-author-name { font-weight: bold; color: white; }
+.shorts-title { color: white; font-size: 14px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.shorts-controls { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; z-index: 20; opacity: 0; transition: opacity 0.3s; }
+.sframe:hover .shorts-controls { opacity: 1; }
+.toast { position: fixed; bottom: 80px; right: 20px; background: var(--bg2); border: 1px solid var(--b); border-radius: 10px; padding: 12px 16px; z-index: 100; display: none; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.comment-actions { float: right; font-size: 11px; cursor: pointer; color: var(--m); margin-left: 10px; }
+.comment-actions:hover { color: var(--a); }
 </style>
 </head>
 <body>
@@ -324,7 +192,6 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
     <canvas id="scv" width="720" height="1280" onclick="togglePause()"></canvas>
     <video id="sRealVid" playsinline loop onclick="togglePause()" style="display:none"></video>
     
-    <!-- Информация об авторе и название -->
     <div class="shorts-info">
         <div class="shorts-author" id="shortsAuthor" onclick="openAuthorFromShorts()">
             <div class="ava" id="shortsAva" style="width:32px;height:32px;font-size:16px"></div>
@@ -333,15 +200,12 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
         <div class="shorts-title" id="shortsTitleText"></div>
     </div>
 
-    <!-- Кнопки действий справа -->
     <div class="shorts-overlay">
         <button class="shorts-action-btn" onclick="likeCur()" id="slBtn">👍</button>
         <button class="shorts-action-btn" onclick="showShortsComments()">💬</button>
         <button class="shorts-action-btn" onclick="toggleSubFromShorts()">🔔</button>
-        <button class="shorts-action-btn" onclick="shareShort()">↗️</button>
     </div>
 
-    <!-- Контролы громкости и настроек -->
     <div class="shorts-controls">
         <button class="yt-btn" onclick="togglePause()" id="spBtn">⏸</button>
         <button class="yt-btn" onclick="toggleMute()" id="smBtn">🔊</button>
@@ -376,7 +240,6 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   <button onclick="closeModals()">Закрыть</button>
 </div></div>
 
-<!-- Модальное окно редактирования видео -->
 <div class="modal" id="editVideoModal">
     <div class="box">
         <h3>✏️ Редактировать видео</h3>
@@ -393,6 +256,16 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
     </div>
 </div>
 
+<!-- Модальное окно комментариев для Shorts -->
+<div class="modal" id="shortsCommentsModal">
+    <div class="box">
+        <h3>Комментарии к Shorts</h3>
+        <div class="chatbox" id="shortsCbox" style="max-height: 300px;"></div>
+        <div style="display:flex;gap:6px"><input id="shortsCin" placeholder="Комментарий..."><button class="red" onclick="sendShortsMsg()">➤</button></div>
+        <button onclick="closeModals()" style="margin-top:10px">Закрыть</button>
+    </div>
+</div>
+
 <div class="nav">
   <button onclick="setMode('Все')">🏠 Главная</button>
   <button onclick="openShorts()">⚡ Shorts</button>
@@ -401,7 +274,6 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   <button onclick="openMyChPage()">👤 Мой канал</button>
 </div>
 
-<!-- Toast уведомление -->
 <div class="toast" id="toast"></div>
 
 <script>
@@ -416,9 +288,9 @@ let myCh=JSON.parse(localStorage.getItem("dt_ch")||"null");
 let subs=new Set(JSON.parse(localStorage.getItem("dt_sub")||"[]"));
 let likedIds=new Set(JSON.parse(localStorage.getItem("dt_liked")||"[]"));
 let viewedIds=new Set(JSON.parse(localStorage.getItem("dt_viewed")||"[]"));
+let pollVotes=new Set(JSON.parse(localStorage.getItem("dt_poll_votes")||"[]")); // Для ограничения голосования
 const R=a=>a[Math.floor(Math.random()*a.length)];
 
-// Данные для записей
 let posts = JSON.parse(localStorage.getItem("dt_posts") || "[]");
 let currentEditingVideoId = null;
 
@@ -469,16 +341,11 @@ async function init(){
   if(cached.length)videos=cached;
   renderCats();drawFeed();
   await syncCloud();
-  
-  // Запуск автообновления
   startAutoRefresh();
 }
 
-// Автообновление каждые 5 секунд
 function startAutoRefresh() {
-    setInterval(() => {
-        checkForUpdates();
-    }, 5000);
+    setInterval(() => { checkForUpdates(); }, 5000);
 }
 
 async function checkForUpdates() {
@@ -488,17 +355,13 @@ async function checkForUpdates() {
             const cloudList = Object.values(vRes).filter(v => v && v.id);
             const localOnly = videos.filter(v => v.isLocalOnly);
             const newVideos = [...localOnly, ...cloudList.sort((a, b) => (b.ts || 0) - (a.ts || 0))];
-            
-            // Проверяем, есть ли новые видео
             if (newVideos.length !== videos.length) {
                 videos = newVideos;
                 drawFeed();
                 showToast("Появились новые видео!");
             }
         }
-    } catch (e) {
-        console.log("Ошибка обновления:", e);
-    }
+    } catch (e) { console.log("Ошибка обновления:", e); }
 }
 
 async function syncCloud(){
@@ -550,8 +413,6 @@ function drawFeed(){
   if(authorFilter&&!q){
     const s=videos.find(x=>getChInfo(x.ch,x.ownerUid,x).name===authorFilter);
     const chObj=isMyPage?myCh:getChInfo(authorFilter,s&&s.ownerUid,s);
-    
-    // Подсчёт подписчиков
     const subscriberCount = Array.from(subs).filter(sub => {
         const ch = Object.values(channelsMap).find(c => c && c.name === sub);
         return ch && ch.name === chObj.name;
@@ -582,11 +443,9 @@ async function deleteVideo(id){
   if(!v.isLocalOnly)try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
 }
 
-// Редактирование видео
 function editVideoModal(videoId) {
     const video = videos.find(v => v.id === videoId);
     if (!video || !isOwner(video)) return;
-    
     currentEditingVideoId = videoId;
     document.getElementById('editVideoTitle').value = video.title;
     document.getElementById('editVideoDesc').value = video.description || '';
@@ -595,49 +454,31 @@ function editVideoModal(videoId) {
 
 async function saveVideoEdit() {
     if (!currentEditingVideoId) return;
-    
     const video = videos.find(v => v.id === currentEditingVideoId);
     if (!video) return;
-    
     video.title = document.getElementById('editVideoTitle').value;
     video.description = document.getElementById('editVideoDesc').value;
-    
-    // Обновление обложки
     const thumbFile = document.getElementById('editVideoThumb').files[0];
-    if (thumbFile) {
-        video.thumbImg = await imgToUrl(thumbFile, 540, 304, 0.7);
-    }
-    
-    // Обновление субтитров
+    if (thumbFile) video.thumbImg = await imgToUrl(thumbFile, 540, 304, 0.7);
     const subsFile = document.getElementById('editVideoSubs').files[0];
     if (subsFile) {
         const reader = new FileReader();
         reader.onload = async function(e) {
             video.subtitles = e.target.result;
             await updateVideoInCloud(video);
-            closeModals();
-            drawFeed();
-            showToast("Видео успешно обновлено!");
+            closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
         };
         reader.readAsText(subsFile);
     } else {
         await updateVideoInCloud(video);
-        closeModals();
-        drawFeed();
-        showToast("Видео успешно обновлено!");
+        closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
     }
 }
 
 async function updateVideoInCloud(video) {
     if (!video.isLocalOnly) {
-        try {
-            await fetch(`${DB}/user_vids/${video.id}.json`, {
-                method: 'PUT',
-                body: JSON.stringify(video)
-            });
-        } catch (e) {
-            console.error("Ошибка обновления:", e);
-        }
+        try { await fetch(`${DB}/user_vids/${video.id}.json`, { method: 'PUT', body: JSON.stringify(video) }); } 
+        catch (e) { console.error("Ошибка обновления:", e); }
     }
 }
 
@@ -784,8 +625,21 @@ function seekVid(e){
   const tl=getTimeline(cur);virtTime=tl[tl.length-1].end*ratio;spokenIdx=-1;stopSpeech();
 }
 function setSpeed(v){rate=parseFloat(v);const rv=document.getElementById("realVid");if(rv)rv.playbackRate=rate;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
-function setVol(v){vol=parseFloat(v);muted=vol<=0.001;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("svolSl").value=vol;const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
-function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("smBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;document.getElementById("svolSl").value=muted?0:vol;const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(muted)stopSpeech();else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
+function setVol(v){
+    vol=parseFloat(v);
+    muted=vol<=0.001;
+    document.getElementById("mBtn").textContent=muted?"🔇":"🔊";
+    document.getElementById("smBtn").textContent=muted?"🔇":"🔊";
+    document.getElementById("volSl").value=vol;
+    document.getElementById("svolSl").value=vol; // Исправлено: синхронизация ползунков
+    const rv=document.getElementById("realVid");
+    const srv=document.getElementById("sRealVid");
+    if(rv)rv.volume=muted?0:vol;
+    if(srv)srv.volume=muted?0:vol; // Исправлено: громкость для Shorts
+    if(muted)stopSpeech();
+    else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;
+}
+function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("smBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;document.getElementById("svolSl").value=muted?0:vol;const rv=document.getElementById("realVid");const srv=document.getElementById("sRealVid");if(rv)rv.volume=muted?0:vol;if(srv)srv.volume=muted?0:vol;if(muted)stopSpeech();else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
 function toggleSubs(){showSubs=!showSubs;document.getElementById("ccBtn").classList.toggle("on",showSubs);}
 function toggleGear(){const g=document.getElementById("gearMenu");g.style.display=g.style.display==="block"?"none":"block";}
 function setLang(l){audioLang=l;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
@@ -796,18 +650,42 @@ async function likeCur(){
   if(!cur)return;
   if(likedIds.has(cur.id)){likedIds.delete(cur.id);cur.likes=Math.max(0,(cur.likes||1)-1);}else{likedIds.add(cur.id);cur.likes=(cur.likes||0)+1;}
   localStorage.setItem("dt_liked",JSON.stringify([...likedIds]));
-  document.getElementById("lBtn").textContent=`👍 ${cur.likes}`;document.getElementById("slBtn").textContent=`👍 ${cur.likes}`;
+  document.getElementById("lBtn").textContent=`👍 ${cur.likes}`;
+  document.getElementById("slBtn").textContent=`👍`; // Просто иконка
   if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/likes.json`,{method:"PUT",body:JSON.stringify(cur.likes)});}catch(e){}
 }
 function openAuthor(n){authorFilter=n;home(true);drawFeed();}
 function updateSubBtn(){const b=document.getElementById("subBtn"),c=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&(cur.ownerUid===uid||c.name===myCh.name))return(b.style.display="none");b.style.display="inline-block";b.textContent=subs.has(c.name)?"Вы подписаны ✓":"Подписаться";}
 function toggleSub(){const c=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&c.name===myCh.name)return;toggleSubByName(c.name);updateSubBtn();}
 function toggleSubByName(n){if(myCh&&n===myCh.name)return;subs.has(n)?subs.delete(n):subs.add(n);localStorage.setItem("dt_sub",JSON.stringify([...subs]));drawFeed();}
-function renderChat(){const l=cur.comments||[];document.getElementById("cCount").textContent=l.length;const b=document.getElementById("cbox");b.innerHTML=l.length?l.map(c=>`<div><b class="comment-author" onclick="openAuthor('${c.u}')">${c.u}:</b> ${c.m}</div>`).join(""):`<div class="sub">Нет комментариев</div>`;b.scrollTop=b.scrollHeight;}
+
+// Улучшенные комментарии с удалением
+function renderChat(){
+    const l=cur.comments||[];
+    document.getElementById("cCount").textContent=l.length;
+    const b=document.getElementById("cbox");
+    b.innerHTML=l.length?l.map((c,i)=>{
+        const isMine = c.uid === uid;
+        const delBtn = isMine ? `<span class="comment-actions" onclick="deleteComment(${i})">🗑️</span>` : "";
+        return `<div><b class="comment-author" onclick="openAuthor('${c.u}')">${c.u}:</b> ${c.m} ${delBtn}</div>`;
+    }).join(""):`<div class="sub">Нет комментариев</div>`;
+    b.scrollTop=b.scrollHeight;
+}
+
 async function sendMsg(){
   const inp=document.getElementById("cin");if(!inp.value.trim())return;
-  if(!cur.comments)cur.comments=[];cur.comments.push({u:myCh?myCh.name:"Зритель",m:inp.value.trim()});inp.value="";renderChat();
+  if(!cur.comments)cur.comments=[];
+  cur.comments.push({u:myCh?myCh.name:"Зритель", uid: uid, m:inp.value.trim()});
+  inp.value="";renderChat();
   if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
+}
+
+async function deleteComment(index) {
+    if (!cur || !cur.comments) return;
+    if (cur.comments[index].uid !== uid) return; // Проверка владельца
+    cur.comments.splice(index, 1);
+    renderChat();
+    if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
 }
 
 // Функции для Shorts
@@ -821,7 +699,6 @@ async function openShorts(id){
   document.getElementById("feed").style.display="none";document.getElementById("watch").style.display="none";document.getElementById("postsSection").style.display = "none";
   document.getElementById("shorts").style.display="block";
   
-  // Обновление информации об авторе
   document.getElementById("shortsAva").innerHTML=renderAva(c.ava,c.avaImg);
   document.getElementById("shortsAuthorName").textContent=c.name;
   document.getElementById("shortsTitleText").textContent=cur.title;
@@ -839,53 +716,28 @@ function stepShort(d){
     openShorts();
 }
 
-// Обработка свайпов и прокрутки для Shorts
 let touchStartY = 0;
 let touchEndY = 0;
 
 document.addEventListener('DOMContentLoaded', function() {
     const sFrame = document.getElementById('sFrame');
-    
-    // Для мобильных устройств (свайпы)
-    sFrame.addEventListener('touchstart', function(e) {
-        touchStartY = e.changedTouches[0].screenY;
-    }, {passive: true});
-    
-    sFrame.addEventListener('touchend', function(e) {
-        touchEndY = e.changedTouches[0].screenY;
-        handleSwipe();
-    }, {passive: true});
-    
-    // Для ПК (колесико мыши)
+    sFrame.addEventListener('touchstart', function(e) { touchStartY = e.changedTouches[0].screenY; }, {passive: true});
+    sFrame.addEventListener('touchend', function(e) { touchEndY = e.changedTouches[0].screenY; handleSwipe(); }, {passive: true});
     sFrame.addEventListener('wheel', function(e) {
         e.preventDefault();
-        if (e.deltaY > 0) {
-            stepShort(1); // Вниз - следующее
-        } else {
-            stepShort(-1); // Вверх - предыдущее
-        }
+        if (e.deltaY > 0) stepShort(1); else stepShort(-1);
     }, {passive: false});
 });
 
 function handleSwipe() {
     const swipeThreshold = 50;
     const diff = touchStartY - touchEndY;
-    
     if (Math.abs(diff) > swipeThreshold) {
-        if (diff > 0) {
-            stepShort(1); // Свайп вверх - следующее
-        } else {
-            stepShort(-1); // Свайп вниз - предыдущее
-        }
+        if (diff > 0) stepShort(1); else stepShort(-1);
     }
 }
 
-function openAuthorFromShorts() {
-    if (cur) {
-        openAuthor(cur.ch);
-    }
-}
-
+function openAuthorFromShorts() { if (cur) openAuthor(cur.ch); }
 function toggleSubFromShorts() {
     if (cur) {
         const c = getChInfo(cur.ch, cur.ownerUid, cur);
@@ -894,17 +746,33 @@ function toggleSubFromShorts() {
     }
 }
 
+// Комментарии для Shorts
 function showShortsComments() {
-    if (cur) {
-        // Можно открыть модальное окно с комментариями
-        alert(`Комментариев: ${cur.comments ? cur.comments.length : 0}\nФункция в разработке`);
-    }
+    if (!cur) return;
+    document.getElementById("shortsCommentsModal").style.display = "flex";
+    const l = cur.comments || [];
+    const b = document.getElementById("shortsCbox");
+    b.innerHTML = l.length ? l.map((c, i) => {
+        const isMine = c.uid === uid;
+        const delBtn = isMine ? `<span class="comment-actions" onclick="deleteShortsComment(${i})">🗑️</span>` : "";
+        return `<div><b class="comment-author" onclick="openAuthor('${c.u}')">${c.u}:</b> ${c.m} ${delBtn}</div>`;
+    }).join("") : `<div class="sub">Нет комментариев</div>`;
 }
 
-function shareShort() {
-    if (cur) {
-        showToast("Ссылка скопирована!");
-    }
+async function sendShortsMsg(){
+  const inp=document.getElementById("shortsCin");if(!inp.value.trim())return;
+  if(!cur.comments)cur.comments=[];
+  cur.comments.push({u:myCh?myCh.name:"Зритель", uid: uid, m:inp.value.trim()});
+  inp.value="";showShortsComments(); // Обновляем список
+  if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
+}
+
+async function deleteShortsComment(index) {
+    if (!cur || !cur.comments) return;
+    if (cur.comments[index].uid !== uid) return;
+    cur.comments.splice(index, 1);
+    showShortsComments();
+    if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
 }
 
 function home(keep){
@@ -920,11 +788,7 @@ function showPosts() {
     document.getElementById("watch").style.display = "none";
     document.getElementById("shorts").style.display = "none";
     document.getElementById("postsSection").style.display = "block";
-    
-    if (myCh) {
-        document.getElementById("createPostBox").style.display = "block";
-    }
-    
+    if (myCh) document.getElementById("createPostBox").style.display = "block";
     loadPosts();
 }
 
@@ -935,42 +799,23 @@ function togglePoll() {
 
 function publishPost() {
     const content = document.getElementById("postContent").value.trim();
-    if (!content) {
-        showToast("Введите текст записи");
-        return;
-    }
-    
+    if (!content) { showToast("Введите текст записи"); return; }
     let poll = null;
     const pollInputs = document.querySelectorAll(".poll-input");
     const pollValues = Array.from(pollInputs).map(input => input.value.trim()).filter(val => val);
-    
     if (pollValues.length >= 2) {
-        poll = {
-            options: pollValues.map(text => ({ text, votes: 0 })),
-            totalVotes: 0
-        };
+        poll = { options: pollValues.map(text => ({ text, votes: 0 })), totalVotes: 0 };
     }
-    
     const newPost = {
-        id: Date.now(),
-        author: myCh ? myCh.name : "Аноним",
-        authorId: uid,
-        avatar: myCh ? myCh.ava : "👤",
-        avatarImg: myCh ? myCh.avaImg : "",
-        content: content,
-        time: new Date().toLocaleString(),
-        likes: 0,
-        poll: poll
+        id: Date.now(), author: myCh ? myCh.name : "Аноним", authorId: uid,
+        avatar: myCh ? myCh.ava : "👤", avatarImg: myCh ? myCh.avaImg : "",
+        content: content, time: new Date().toLocaleString(), likes: 0, poll: poll
     };
-    
     posts.unshift(newPost);
     localStorage.setItem("dt_posts", JSON.stringify(posts));
-    
-    // Очистка формы
     document.getElementById("postContent").value = "";
     document.querySelectorAll(".poll-input").forEach(input => input.value = "");
     document.getElementById("pollOptions").style.display = "none";
-    
     loadPosts();
     showToast("Запись опубликована!");
 }
@@ -978,20 +823,22 @@ function publishPost() {
 function loadPosts() {
     const container = document.getElementById("postsList");
     container.innerHTML = "";
-    
     posts.forEach(post => {
         const postCard = document.createElement("div");
         postCard.className = "post-card";
         
+        // Кнопка удаления поста
+        const delBtn = (post.authorId === uid) ? `<button style="position:absolute;top:10px;right:10px;background:none;border:none;color:#ff5555;cursor:pointer" onclick="deletePost(${post.id})">🗑️</button>` : "";
+
         let pollHTML = "";
         if (post.poll) {
             pollHTML = '<div class="poll-container">';
+            const hasVoted = pollVotes.has(post.id);
             post.poll.options.forEach((option, index) => {
-                const percentage = post.poll.totalVotes > 0 
-                    ? Math.round((option.votes / post.poll.totalVotes) * 100) 
-                    : 0;
+                const percentage = post.poll.totalVotes > 0 ? Math.round((option.votes / post.poll.totalVotes) * 100) : 0;
+                const clickable = !hasVoted ? `onclick="votePoll(${post.id}, ${index})"` : "";
                 pollHTML += `
-                    <div class="poll-option" onclick="votePoll(${post.id}, ${index})">
+                    <div class="poll-option" ${clickable}>
                         <span>${option.text}</span>
                         <div class="poll-bar">
                             <div class="poll-progress" style="width: ${percentage}%"></div>
@@ -1001,9 +848,11 @@ function loadPosts() {
                 `;
             });
             pollHTML += '</div>';
+            if(hasVoted) pollHTML += '<div style="font-size:11px;color:var(--m);margin-top:5px">Вы уже проголосовали</div>';
         }
         
         postCard.innerHTML = `
+            ${delBtn}
             <div class="post-header">
                 <div class="ava">${renderAva(post.avatar, post.avatarImg)}</div>
                 <div>
@@ -1014,20 +863,32 @@ function loadPosts() {
             <div class="post-content">${post.content}</div>
             ${pollHTML}
         `;
-        
         container.appendChild(postCard);
     });
 }
 
 function votePoll(postId, optionIndex) {
+    if (pollVotes.has(postId)) {
+        showToast("Вы уже голосовали в этом опросе!");
+        return;
+    }
     const post = posts.find(p => p.id === postId);
     if (!post || !post.poll) return;
-    
     post.poll.options[optionIndex].votes++;
     post.poll.totalVotes++;
+    pollVotes.add(postId);
+    localStorage.setItem("dt_poll_votes", JSON.stringify([...pollVotes]));
     localStorage.setItem("dt_posts", JSON.stringify(posts));
     loadPosts();
     showToast("Голос засчитан!");
+}
+
+function deletePost(postId) {
+    if (!confirm("Удалить эту запись?")) return;
+    posts = posts.filter(p => p.id !== postId);
+    localStorage.setItem("dt_posts", JSON.stringify(posts));
+    loadPosts();
+    showToast("Запись удалена");
 }
 
 function openMyCh(){if(!myCh)document.getElementById("mCh").style.display="flex";else{document.getElementById("myChHeader").textContent=`${myCh.ava} ${myCh.name}`;document.getElementById("mVid").style.display="flex";}}
@@ -1062,95 +923,47 @@ async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
   
-  // Проверка длительности для разных форматов
   if (pubMode === "file") {
       const f = document.getElementById("vFile").files[0];
       if (!f) return alert("Выберите файл!");
-      
-      // Создаем временный видео элемент для проверки длительности
       const tempVideo = document.createElement('video');
       tempVideo.preload = 'metadata';
-      
       return new Promise((resolve) => {
           tempVideo.onloadedmetadata = async () => {
               const duration = tempVideo.duration;
               URL.revokeObjectURL(tempVideo.src);
-              
-              let isValid = true;
-              let errorMsg = "";
-              
+              let isValid = true; let errorMsg = "";
               if (fmt === "short") {
-                  if (duration < 3) {
-                      isValid = false;
-                      errorMsg = "Shorts должен быть не менее 3 секунд!";
-                  } else if (duration > 60) {
-                      isValid = false;
-                      errorMsg = "Shorts не может быть дольше 1 минуты!";
-                  }
+                  if (duration < 3) { isValid = false; errorMsg = "Shorts должен быть не менее 3 секунд!"; } 
+                  else if (duration > 60) { isValid = false; errorMsg = "Shorts не может быть дольше 1 минуты!"; }
               } else if (fmt === "vid") {
-                  if (duration > 3600) {
-                      isValid = false;
-                      errorMsg = "Видео не может быть дольше 1 часа!";
-                  }
+                  if (duration > 3600) { isValid = false; errorMsg = "Видео не может быть дольше 1 часа!"; }
               } else if (fmt === "film") {
-                  if (duration > 7200) {
-                      isValid = false;
-                      errorMsg = "Мини-фильм не может быть дольше 2 часов!";
-                  }
+                  if (duration > 7200) { isValid = false; errorMsg = "Мини-фильм не может быть дольше 2 часов!"; }
               }
-              
-              if (!isValid) {
-                  alert(errorMsg);
-                  resolve();
-                  return;
-              }
-              
-              // Продолжаем публикацию
+              if (!isValid) { alert(errorMsg); resolve(); return; }
               await processVideoUpload(f, title, fmt, tempVideo.duration);
               resolve();
           };
-          
           tempVideo.src = URL.createObjectURL(f);
       });
   } else {
-      // Для сценариев проверяем длительность сгенерированного контента
       const txt=document.getElementById("vText").value.trim();
       if(!txt)return alert("Напишите сценарий!");
-      
       const scenes=buildScenes(txt,fmt);
       const tot=scenes.reduce((a,b)=>a+b.sec,0);
-      
-      let isValid = true;
-      let errorMsg = "";
-      
+      let isValid = true; let errorMsg = "";
       if (fmt === "short") {
-          if (tot < 3) {
-              isValid = false;
-              errorMsg = "Shorts должен быть не менее 3 секунд!";
-          } else if (tot > 60) {
-              isValid = false;
-              errorMsg = "Shorts не может быть дольше 1 минуты!";
-          }
+          if (tot < 3) { isValid = false; errorMsg = "Shorts должен быть не менее 3 секунд!"; } 
+          else if (tot > 60) { isValid = false; errorMsg = "Shorts не может быть дольше 1 минуты!"; }
       } else if (fmt === "vid") {
-          if (tot > 3600) {
-              isValid = false;
-              errorMsg = "Видео не может быть дольше 1 часа!";
-          }
+          if (tot > 3600) { isValid = false; errorMsg = "Видео не может быть дольше 1 часа!"; }
       } else if (fmt === "film") {
-          if (tot > 7200) {
-              isValid = false;
-              errorMsg = "Мини-фильм не может быть дольше 2 часов!";
-          }
+          if (tot > 7200) { isValid = false; errorMsg = "Мини-фильм не может быть дольше 2 часов!"; }
       }
+      if (!isValid) { alert(errorMsg); return; }
       
-      if (!isValid) {
-          alert(errorMsg);
-          return;
-      }
-      
-      const btn=document.getElementById("pubBtn");
-      btn.disabled=true;btn.textContent="Сохранение...";
-      
+      const btn=document.getElementById("pubBtn");btn.disabled=true;btn.textContent="Сохранение...";
       try{
           const thumbImg=await imgToUrl(document.getElementById("vThumbFile").files[0],540,304,0.7);
           const v={id:"u_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmtSec(tot),views:0,likes:0,scenes,comments:[]};
@@ -1166,61 +979,27 @@ async function pubVid(){
 }
 
 async function processVideoUpload(file, title, fmt, duration) {
-    const btn=document.getElementById("pubBtn");
-    btn.disabled=true;btn.textContent="Загрузка...";
-    
+    const btn=document.getElementById("pubBtn");btn.disabled=true;btn.textContent="Загрузка...";
     try{
         const thumbImg=await imgToUrl(document.getElementById("vThumbFile").files[0],540,304,0.7);
         const videoData=await fileToDataUrl(file);
-        
-        const v={
-            id:"f_"+Date.now(),
-            ts:Date.now(),
-            ownerUid:uid,
-            title,
-            ch:myCh.name,
-            ava:myCh.ava,
-            avaImg:myCh.avaImg||"",
-            chBanner:myCh.bannerImg||"",
-            thumbImg,
-            cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,
-            type:fmt,
-            dur:fmtSec(duration),
-            views:0,
-            likes:0,
-            videoData,
-            fileUrl:"",
-            isLocalOnly:false,
-            scenes:[{h:"🎬",o:"📹",act:"walk",t:title,sec:duration}],
-            comments:[]
-        };
-        
+        const v={id:"f_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmtSec(duration),views:0,likes:0,videoData,fileUrl:"",isLocalOnly:false,scenes:[{h:"🎬",o:"📹",act:"walk",t:title,sec:duration}],comments:[]};
         videos.unshift(v);
         await saveToCloud(v);
-        
-        document.getElementById("vTitle").value="";
-        document.getElementById("vFile").value="";
-        document.getElementById("vThumbFile").value="";
-        closeModals();
-        drawFeed();
+        document.getElementById("vTitle").value="";document.getElementById("vFile").value="";document.getElementById("vThumbFile").value="";
+        closeModals();drawFeed();
         showToast("Видео успешно опубликовано!");
     }catch(e){
         setStatus("❌ Ошибка загрузки",false);
         alert("Ошибка загрузки видео! Возможно файл слишком большой для Firebase.");
-    }finally{
-        btn.disabled=false;
-        btn.textContent="Опубликовать для всех";
-    }
+    }finally{btn.disabled=false;btn.textContent="Опубликовать для всех";}
 }
 
-// Toast уведомление
 function showToast(message) {
     const toast = document.getElementById("toast");
     toast.textContent = message;
     toast.style.display = "block";
-    setTimeout(() => {
-        toast.style.display = "none";
-    }, 3000);
+    setTimeout(() => { toast.style.display = "none"; }, 3000);
 }
 
 init();
