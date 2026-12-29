@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>DanTube Pro</title>
+<title>DanTube</title>
+<!-- Подключаем Supabase JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
 body.light{--bg:#f4f6fa;--bg2:#fff;--bg3:#e6e9f0;--b:#d4d9e3;--t:#11141c;--m:#5b6478;--a:#ff0033;--c:#11141c;--ct:#fff}
@@ -266,7 +268,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   <div id="boxFile" style="display:none">
       <input type="file" id="vFile" accept="video/*">
       <div class="upload-progress" id="uploadProgress"><div class="upload-bar" id="uploadBar"></div></div>
-      <div class="lbl" style="margin-top:4px" id="uploadStatus">Загрузка без ограничений (оптимизация 1080p)</div>
+      <div class="lbl" style="margin-top:4px" id="uploadStatus">Загрузка без ограничений (до 1 ГБ)</div>
   </div>
   <button class="red" id="pubBtn" onclick="pubVid()">Опубликовать для всех</button>
   <button onclick="closeModals()">Закрыть</button>
@@ -295,7 +297,12 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 <div class="toast" id="toast"></div>
 
 <script>
-const DB="https://dantube-f1298-default-rtdb.firebaseio.com";
+// === SUPABASE CONFIGURATION ===
+const SUPABASE_URL = 'https://jtefugaflakspzxvxhel.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_fOfQYpVFObzhZLm5nfHgNA_WUqXfBdf';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const DB="https://dantube-f1298-default-rtdb.firebaseio.com"; // Оставляем для метаданных (лайки, комменты)
 const CATS=["Все","Игры","Влоги","Истории","Мини-фильмы","Мемы","Музыка","Shorts"];
 let videos=[],channelsMap={},cur=null,cat="Все",authorFilter="",paused=false,sIdx=0,timer=null,pubMode="script";
 let virtTime=0,lastFrame=0,spokenIdx=-1,speechGen=0,rate=1,vol=1,muted=false,showSubs=true,audioLang="ru-RU",qual="1080p",enCache={};
@@ -312,75 +319,6 @@ const R=a=>a[Math.floor(Math.random()*a.length)];
 let posts = JSON.parse(localStorage.getItem("dt_posts") || "[]");
 let currentEditingVideoId = null;
 let isShortsChatOpen = true;
-
-// Native Compression Logic (No FFmpeg needed)
-async function compressVideoNative(file) {
-    const progressDiv = document.getElementById("uploadProgress");
-    const bar = document.getElementById("uploadBar");
-    const status = document.getElementById("uploadStatus");
-    
-    progressDiv.style.display = "block";
-    status.textContent = "⏳ Оптимизация видео для базы данных...";
-    
-    return new Promise((resolve, reject) => {
-        const video = document.createElement('video');
-        video.preload = 'metadata';
-        video.muted = true;
-        video.playsInline = true;
-        
-        video.onloadedmetadata = () => {
-            const canvas = document.createElement('canvas');
-            // Target 1080p but keep aspect ratio
-            let w = video.videoWidth;
-            let h = video.videoHeight;
-            if (w > 1920) {
-                h = Math.round(h * (1920 / w));
-                w = 1920;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            
-            const ctx = canvas.getContext('2d');
-            const stream = canvas.captureStream(30); // 30 FPS
-            
-            const recorder = new MediaRecorder(stream, {
-                mimeType: 'video/webm;codecs=vp9',
-                videoBitsPerSecond: 2500000 // 2.5 Mbps - good quality for 1080p web
-            });
-            
-            const chunks = [];
-            recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-            
-            recorder.onstop = () => {
-                const blob = new Blob(chunks, { type: 'video/webm' });
-                progressDiv.style.display = "none";
-                status.textContent = "✅ Готово!";
-                resolve(blob);
-            };
-            
-            recorder.start();
-            video.play();
-            
-            // Draw frames
-            const drawFrame = () => {
-                if (video.paused || video.ended) {
-                    recorder.stop();
-                    return;
-                }
-                ctx.drawImage(video, 0, 0, w, h);
-                requestAnimationFrame(drawFrame);
-            };
-            drawFrame();
-            
-            video.onended = () => {
-                setTimeout(() => recorder.stop(), 100);
-            };
-        };
-        
-        video.onerror = reject;
-        video.src = URL.createObjectURL(file);
-    });
-}
 
 const HD=[[["мальчик","парень","школьник","ребёнок","друг","человек","он"],"👦"],[["девочка","девушка","подруга","она","мама"],"👧"],[["кот","кошка","котик"],"🐱"],[["собака","пёс"],"🐶"],[["снеговик"],"⛄"],[["робот"],"🤖"],[["полицейский","коп"],"👮"],[["космонавт"],"🧑‍🚀"],[["клоун","тролль"],"🤡"],[["призрак","монстр"],"👻"],[["бегун","паркур"],"🏃"]];
 const OD=[[["школ","урок","класс"],"🏫"],[["дом","квартир","комнат"],"🏠"],[["магазин","супермаркет"],"🏪"],[["кино","кинотеатр","фильм"],"🎬"],[["замок","башн","дворец"],"🏰"],[["здан","офис","город","улиц"],"🏢"],[["машин","авто","тачк","автобус"],"🚗"],[["поезд","метро"],"🚆"],[["самолёт","небо"],"✈️"],[["ракет","космос","лун"],"🚀"],[["лес","дерев","парк"],"🌲"],[["гор","вулкан","лав"],"🌋"],[["мор","океан","вод","рек"],"🌊"],[["снег","зима","лёд","сугроб"],"❄️"],[["дожд","гроз","молн"],"⛈️"],[["солн","жар"],"☀️"],[["еда","пицц","бургер","кафе","холодильник"],"🍕"],[["компьютер","игр","роблокс","майнкрафт"],"🎮"],[["книг","библиотек"],"📚"],[["деньг","золот","алмаз","сундук"],"💎"],[["двер","портал"],"🚪"],[["мяч","футбол"],"⚽"],[["музык","гитар","песн"],"🎸"]];
@@ -411,7 +349,6 @@ function imgToUrl(file,mw,mh,q=0.7){
     fr.onerror=()=>res("");fr.readAsDataURL(file);
   });
 }
-function fileToDataUrl(file){return new Promise(res=>{const fr=new FileReader();fr.onload=e=>res(e.target.result);fr.onerror=()=>res("");fr.readAsDataURL(file);});}
 function renderAva(a,img){return img?`<img src="${img}">`:(a||"😎");}
 function stopSpeech(){speechGen++;if("speechSynthesis"in window)speechSynthesis.cancel();}
 function setStatus(txt,ok=true){const el=document.getElementById("status");el.textContent=txt;el.style.color=ok?"#4ade80":"#f87171";}
@@ -528,7 +465,13 @@ async function deleteVideo(id){
   if(!v||!isOwner(v)||!confirm(`Удалить «${v.title}»?`))return;
   videos=videos.filter(x=>x.id!==id);
   if(cur&&cur.id===id)home(true);else drawFeed();
-  if(!v.isLocalOnly)try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
+  if(!v.isLocalOnly){
+      try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
+      // Удаляем из Supabase если есть путь
+      if(v.storagePath) {
+          try{await supabase.storage.from('videos').remove([v.storagePath]);}catch(e){}
+      }
+  }
 }
 
 function editVideoModal(videoId) {
@@ -548,26 +491,14 @@ async function saveVideoEdit() {
     video.description = document.getElementById('editVideoDesc').value;
     const thumbFile = document.getElementById('editVideoThumb').files[0];
     if (thumbFile) video.thumbImg = await imgToUrl(thumbFile, 540, 304, 0.7);
-    const subsFile = document.getElementById('editVideoSubs').files[0];
-    if (subsFile) {
-        const reader = new FileReader();
-        reader.onload = async function(e) {
-            video.subtitles = e.target.result;
-            await updateVideoInCloud(video);
-            closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
-        };
-        reader.readAsText(subsFile);
-    } else {
-        await updateVideoInCloud(video);
-        closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
-    }
-}
-
-async function updateVideoInCloud(video) {
+    
+    // Обновляем метаданные в Firebase
     if (!video.isLocalOnly) {
-        try { await fetch(`${DB}/user_vids/${video.id}.json`, { method: 'PUT', body: JSON.stringify(video) }); } 
-        catch (e) { console.error("Ошибка обновления:", e); }
+        try { 
+            await fetch(`${DB}/user_vids/${video.id}.json`, { method: 'PATCH', body: JSON.stringify({title: video.title, description: video.description, thumbImg: video.thumbImg}) }); 
+        } catch (e) { console.error("Ошибка обновления:", e); }
     }
+    closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
 }
 
 async function getTr(txt){
@@ -1029,13 +960,13 @@ async function saveCh(){
 }
 
 async function saveToCloud(v){
-  setStatus("⏳ Публикация...");
+  setStatus("⏳ Публикация метаданных...");
   const res=await fetch(`${DB}/user_vids/${v.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});
   if(!res.ok)throw new Error("HTTP "+res.status);
   setStatus(`☁️ ${videos.length}`);
 }
 
-// Video Upload Logic with Native Compression
+// Video Upload Logic with Supabase Storage
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
@@ -1066,33 +997,43 @@ async function pubVid(){
               
               try {
                   const btn = document.getElementById("pubBtn");
-                  btn.disabled = true; btn.textContent = "⏳ Обработка...";
+                  btn.disabled = true; btn.textContent = "⏳ Загрузка в облако...";
                   
-                  // Compress using native browser API
-                  const compressedBlob = await compressVideoNative(f);
-                  const videoData = await fileToDataUrl(compressedBlob);
+                  const progressDiv = document.getElementById("uploadProgress");
+                  const bar = document.getElementById("uploadBar");
+                  const status = document.getElementById("uploadStatus");
+                  progressDiv.style.display = "block";
                   
-                  // Check size after compression
-                  if (videoData.length > 9.5 * 1024 * 1024) {
-                      alert("Даже после оптимизации видео слишком большое для базы данных. Попробуйте выбрать файл короче.");
-                      btn.disabled = false; btn.textContent = "Опубликовать для всех";
-                      resolve(); return;
-                  }
+                  // Upload to Supabase Storage
+                  const videoId = "f_" + Date.now();
+                  const filePath = `${videoId}.mp4`;
+                  
+                  const { data, error } = await supabase.storage
+                      .from('videos')
+                      .upload(filePath, f, { cacheControl: '3600', upsert: false });
+
+                  if (error) throw error;
+
+                  // Get public URL
+                  const { data: urlData } = supabase.storage.from('videos').getPublicUrl(filePath);
+                  const publicUrl = urlData.publicUrl;
                   
                   const thumbImg = await imgToUrl(document.getElementById("vThumbFile").files[0], 540, 304, 0.7);
                   
                   const v = {
-                      id: "f_" + Date.now(), ts: Date.now(), ownerUid: uid, title: title,
+                      id: videoId, ts: Date.now(), ownerUid: uid, title: title,
                       ch: myCh.name, ava: myCh.ava, avaImg: myCh.avaImg || "", chBanner: myCh.bannerImg || "",
                       thumbImg: thumbImg, cat: fmt === "film" ? "Мини-фильмы" : fmt === "short" ? "Shorts" : myCh.cat,
                       type: fmt, dur: fmtSec(duration), views: 0, likes: 0,
-                      videoData: videoData, fileUrl: "", isLocalOnly: false,
+                      videoData: publicUrl, // Ссылка на Supabase
+                      fileUrl: "", storagePath: filePath, isLocalOnly: false,
                       scenes: [{ h: "🎬", o: "📹", act: "walk", t: title, sec: duration }], comments: []
                   };
                   
                   videos.unshift(v);
                   await saveToCloud(v);
                   
+                  progressDiv.style.display = "none";
                   document.getElementById("vTitle").value = "";
                   document.getElementById("vFile").value = "";
                   document.getElementById("vThumbFile").value = "";
@@ -1100,7 +1041,7 @@ async function pubVid(){
                   showToast("Видео успешно опубликовано!");
               } catch (e) {
                   console.error(e);
-                  alert("Ошибка при обработке видео.");
+                  alert("Ошибка загрузки: " + e.message);
               } finally {
                   const btn = document.getElementById("pubBtn");
                   btn.disabled = false; btn.textContent = "Опубликовать для всех";
