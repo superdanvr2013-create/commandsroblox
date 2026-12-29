@@ -59,8 +59,21 @@ canvas,#realVid{width:100%;height:100%;display:block;object-fit:contain;backgrou
 .rec-item{display:flex;gap:8px;cursor:pointer;padding:6px;border-radius:10px;background:var(--bg2);border:1px solid var(--b)}
 .rec-thumb{width:130px;aspect-ratio:16/9;background:#141928;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;flex-shrink:0;overflow:hidden}
 .rec-thumb img,.rec-thumb video{width:100%;height:100%;object-fit:cover}
-.shorts{display:none;max-width:400px;margin:12px auto;padding:0 12px}
-.sframe{aspect-ratio:9/16;max-height:72vh;width:100%;background:#111625;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--b)}
+
+/* Shorts Layout Fix */
+.shorts-container {
+    display: none;
+    max-width: 1100px;
+    margin: 12px auto;
+    padding: 0 12px;
+    grid-template-columns: 400px 1fr;
+    gap: 20px;
+}
+@media(max-width: 900px) {
+    .shorts-container { grid-template-columns: 1fr; }
+}
+
+.sframe{aspect-ratio:9/16;max-height:80vh;width:100%;background:#111625;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--b); margin: 0 auto;}
 .sframe video{width:100%;height:100%;object-fit:cover;background:#000}
 .nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:6px;z-index:30}
 .nav button{border:none;background:none;font-size:12px;padding:5px}
@@ -102,6 +115,26 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 .comment-actions { float: right; font-size: 11px; cursor: pointer; color: var(--m); margin-left: 10px; }
 .comment-actions:hover { color: var(--a); }
+
+/* Shorts Comments Side Panel */
+.shorts-side-chat {
+    background: var(--bg2);
+    border: 1px solid var(--b);
+    border-radius: 14px;
+    padding: 12px;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+.shorts-chat-box {
+    flex: 1;
+    overflow-y: auto;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
 </style>
 </head>
 <body>
@@ -187,7 +220,8 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   </div>
 </div>
 
-<div class="shorts" id="shorts">
+<!-- Обновленная структура Shorts -->
+<div class="shorts-container" id="shortsContainer">
   <div class="sframe" id="sFrame">
     <canvas id="scv" width="720" height="1280" onclick="togglePause()"></canvas>
     <video id="sRealVid" playsinline loop onclick="togglePause()" style="display:none"></video>
@@ -202,7 +236,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 
     <div class="shorts-overlay">
         <button class="shorts-action-btn" onclick="likeCur()" id="slBtn">👍</button>
-        <button class="shorts-action-btn" onclick="showShortsComments()">💬</button>
+        <button class="shorts-action-btn" onclick="focusShortsChat()">💬</button>
         <button class="shorts-action-btn" onclick="toggleSubFromShorts()">🔔</button>
     </div>
 
@@ -212,6 +246,16 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
         <input type="range" class="vol-sl" id="svolSl" min="0" max="1" step="0.01" value="1" oninput="setVol(this.value)" style="width:100px">
         <button class="yt-btn" onclick="toggleGear()">⚙️</button>
     </div>
+  </div>
+
+  <!-- Боковая панель комментариев для Shorts -->
+  <div class="shorts-side-chat">
+      <b style="margin-bottom:10px">Комментарии к Shorts</b>
+      <div class="shorts-chat-box" id="shortsCbox"></div>
+      <div style="display:flex;gap:6px">
+          <input id="shortsCin" placeholder="Комментарий...">
+          <button class="red" onclick="sendShortsMsg()">➤</button>
+      </div>
   </div>
 </div>
 
@@ -256,16 +300,6 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
     </div>
 </div>
 
-<!-- Модальное окно комментариев для Shorts -->
-<div class="modal" id="shortsCommentsModal">
-    <div class="box">
-        <h3>Комментарии к Shorts</h3>
-        <div class="chatbox" id="shortsCbox" style="max-height: 300px;"></div>
-        <div style="display:flex;gap:6px"><input id="shortsCin" placeholder="Комментарий..."><button class="red" onclick="sendShortsMsg()">➤</button></div>
-        <button onclick="closeModals()" style="margin-top:10px">Закрыть</button>
-    </div>
-</div>
-
 <div class="nav">
   <button onclick="setMode('Все')">🏠 Главная</button>
   <button onclick="openShorts()">⚡ Shorts</button>
@@ -288,7 +322,7 @@ let myCh=JSON.parse(localStorage.getItem("dt_ch")||"null");
 let subs=new Set(JSON.parse(localStorage.getItem("dt_sub")||"[]"));
 let likedIds=new Set(JSON.parse(localStorage.getItem("dt_liked")||"[]"));
 let viewedIds=new Set(JSON.parse(localStorage.getItem("dt_viewed")||"[]"));
-let pollVotes=new Set(JSON.parse(localStorage.getItem("dt_poll_votes")||"[]")); // Для ограничения голосования
+let pollVotes=new Set(JSON.parse(localStorage.getItem("dt_poll_votes")||"[]"));
 const R=a=>a[Math.floor(Math.random()*a.length)];
 
 let posts = JSON.parse(localStorage.getItem("dt_posts") || "[]");
@@ -337,10 +371,15 @@ function toggleTheme(){
 
 async function init(){
   if(localStorage.getItem("dt_theme")==="light"){document.body.classList.add("light");document.getElementById("themeBtn").textContent="🌙";}
+  // Мгновенная загрузка из кэша
   const cached=JSON.parse(localStorage.getItem("dt_vids_cache")||"[]");
   if(cached.length)videos=cached;
-  renderCats();drawFeed();
-  await syncCloud();
+  
+  renderCats();
+  drawFeed(); // Рисуем сразу
+  
+  // Запускаем синхронизацию в фоне, не блокируя интерфейс
+  syncCloud(); 
   startAutoRefresh();
 }
 
@@ -393,7 +432,7 @@ function openMyChPage(){if(!myCh)return openMyCh();authorFilter=myCh.name;home(t
 function isOwner(v){return v&&((v.ownerUid&&v.ownerUid===uid)||(myCh&&v.ch===myCh.name&&!v.ownerUid));}
 
 function onSearch(){
-  if(document.getElementById("watch").style.display==="block"||document.getElementById("shorts").style.display==="block")home(true);
+  if(document.getElementById("watch").style.display==="block"||document.getElementById("shortsContainer").style.display==="grid")home(true);
   drawFeed();
 }
 
@@ -527,7 +566,7 @@ async function play(id){
   const chObj=getChInfo(cur.ch,cur.ownerUid,cur),src=cur.videoData||cur.fileUrl;
   paused=false;spokenIdx=-1;virtTime=0;lastFrame=performance.now();
   document.getElementById("feed").style.display="none";
-  document.getElementById("shorts").style.display="none";
+  document.getElementById("shortsContainer").style.display="none";
   document.getElementById("postsSection").style.display = "none";
   document.getElementById("watch").style.display="block";
   document.getElementById("wt").textContent=cur.title;
@@ -631,17 +670,21 @@ function setVol(v){
     document.getElementById("mBtn").textContent=muted?"🔇":"🔊";
     document.getElementById("smBtn").textContent=muted?"🔇":"🔊";
     document.getElementById("volSl").value=vol;
-    document.getElementById("svolSl").value=vol; // Исправлено: синхронизация ползунков
+    document.getElementById("svolSl").value=vol;
     const rv=document.getElementById("realVid");
     const srv=document.getElementById("sRealVid");
     if(rv)rv.volume=muted?0:vol;
-    if(srv)srv.volume=muted?0:vol; // Исправлено: громкость для Shorts
+    if(srv)srv.volume=muted?0:vol;
     if(muted)stopSpeech();
     else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;
 }
 function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("smBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;document.getElementById("svolSl").value=muted?0:vol;const rv=document.getElementById("realVid");const srv=document.getElementById("sRealVid");if(rv)rv.volume=muted?0:vol;if(srv)srv.volume=muted?0:vol;if(muted)stopSpeech();else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
 function toggleSubs(){showSubs=!showSubs;document.getElementById("ccBtn").classList.toggle("on",showSubs);}
-function toggleGear(){const g=document.getElementById("gearMenu");g.style.display=g.style.display==="block"?"none":"block";}
+function toggleGear(){
+    // Исправлено: теперь работает и для Shorts, так как меню одно и то же
+    const g=document.getElementById("gearMenu");
+    g.style.display=g.style.display==="block"?"none":"block";
+}
 function setLang(l){audioLang=l;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
 function setQual(q){qual=q;if(cur&&(cur.videoData||cur.fileUrl))applyRealFx();}
 function fullScr(){const el=document.getElementById("stBox"),fs=document.fullscreenElement||document.webkitFullscreenElement;if(fs)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}
@@ -651,7 +694,7 @@ async function likeCur(){
   if(likedIds.has(cur.id)){likedIds.delete(cur.id);cur.likes=Math.max(0,(cur.likes||1)-1);}else{likedIds.add(cur.id);cur.likes=(cur.likes||0)+1;}
   localStorage.setItem("dt_liked",JSON.stringify([...likedIds]));
   document.getElementById("lBtn").textContent=`👍 ${cur.likes}`;
-  document.getElementById("slBtn").textContent=`👍`; // Просто иконка
+  document.getElementById("slBtn").textContent=`👍`;
   if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/likes.json`,{method:"PUT",body:JSON.stringify(cur.likes)});}catch(e){}
 }
 function openAuthor(n){authorFilter=n;home(true);drawFeed();}
@@ -659,7 +702,6 @@ function updateSubBtn(){const b=document.getElementById("subBtn"),c=getChInfo(cu
 function toggleSub(){const c=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&c.name===myCh.name)return;toggleSubByName(c.name);updateSubBtn();}
 function toggleSubByName(n){if(myCh&&n===myCh.name)return;subs.has(n)?subs.delete(n):subs.add(n);localStorage.setItem("dt_sub",JSON.stringify([...subs]));drawFeed();}
 
-// Улучшенные комментарии с удалением
 function renderChat(){
     const l=cur.comments||[];
     document.getElementById("cCount").textContent=l.length;
@@ -682,7 +724,7 @@ async function sendMsg(){
 
 async function deleteComment(index) {
     if (!cur || !cur.comments) return;
-    if (cur.comments[index].uid !== uid) return; // Проверка владельца
+    if (cur.comments[index].uid !== uid) return;
     cur.comments.splice(index, 1);
     renderChat();
     if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
@@ -696,17 +738,29 @@ async function openShorts(id){
   cur=sh[sIdx%sh.length];await regView(cur);
   const c=getChInfo(cur.ch,cur.ownerUid,cur),src=cur.videoData||cur.fileUrl;
   spokenIdx=-1;virtTime=0;paused=false;lastFrame=performance.now();
-  document.getElementById("feed").style.display="none";document.getElementById("watch").style.display="none";document.getElementById("postsSection").style.display = "none";
-  document.getElementById("shorts").style.display="block";
+  
+  document.getElementById("feed").style.display="none";
+  document.getElementById("watch").style.display="none";
+  document.getElementById("postsSection").style.display = "none";
+  
+  // Показываем контейнер Shorts (Grid)
+  document.getElementById("shortsContainer").style.display="grid";
   
   document.getElementById("shortsAva").innerHTML=renderAva(c.ava,c.avaImg);
   document.getElementById("shortsAuthorName").textContent=c.name;
   document.getElementById("shortsTitleText").textContent=cur.title;
   document.getElementById("slBtn").textContent=`👍`;
   
+  // Обновляем чат справа
+  renderShortsChat();
+  
   const scv=document.getElementById("scv"),srv=document.getElementById("sRealVid");
   if(src){scv.style.display="none";srv.style.display="block";srv.src=src;srv.volume=muted?0:vol;srv.play().catch(()=>{});}
   else{srv.pause();srv.src="";srv.style.display="none";scv.style.display="block";startLoop("scv",true);}
+}
+
+function focusShortsChat() {
+    document.getElementById("shortsCin").focus();
 }
 
 function stepShort(d){
@@ -746,10 +800,9 @@ function toggleSubFromShorts() {
     }
 }
 
-// Комментарии для Shorts
-function showShortsComments() {
+// Комментарии для Shorts (Боковая панель)
+function renderShortsChat() {
     if (!cur) return;
-    document.getElementById("shortsCommentsModal").style.display = "flex";
     const l = cur.comments || [];
     const b = document.getElementById("shortsCbox");
     b.innerHTML = l.length ? l.map((c, i) => {
@@ -763,7 +816,7 @@ async function sendShortsMsg(){
   const inp=document.getElementById("shortsCin");if(!inp.value.trim())return;
   if(!cur.comments)cur.comments=[];
   cur.comments.push({u:myCh?myCh.name:"Зритель", uid: uid, m:inp.value.trim()});
-  inp.value="";showShortsComments(); // Обновляем список
+  inp.value="";renderShortsChat();
   if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
 }
 
@@ -771,14 +824,17 @@ async function deleteShortsComment(index) {
     if (!cur || !cur.comments) return;
     if (cur.comments[index].uid !== uid) return;
     cur.comments.splice(index, 1);
-    showShortsComments();
+    renderShortsChat();
     if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
 }
 
 function home(keep){
   stopSpeech();cancelAnimationFrame(timer);document.getElementById("gearMenu").style.display="none";
   const rv=document.getElementById("realVid"),srv=document.getElementById("sRealVid");rv.pause();rv.src="";srv.pause();srv.src="";cur=null;
-  if(!keep)authorFilter="";document.getElementById("watch").style.display="none";document.getElementById("shorts").style.display="none";document.getElementById("postsSection").style.display = "none";
+  if(!keep)authorFilter="";
+  document.getElementById("watch").style.display="none";
+  document.getElementById("shortsContainer").style.display="none";
+  document.getElementById("postsSection").style.display = "none";
   document.getElementById("feed").style.display="grid";drawFeed();
 }
 
@@ -786,7 +842,7 @@ function home(keep){
 function showPosts() {
     document.getElementById("feed").style.display = "none";
     document.getElementById("watch").style.display = "none";
-    document.getElementById("shorts").style.display = "none";
+    document.getElementById("shortsContainer").style.display = "none";
     document.getElementById("postsSection").style.display = "block";
     if (myCh) document.getElementById("createPostBox").style.display = "block";
     loadPosts();
@@ -827,7 +883,6 @@ function loadPosts() {
         const postCard = document.createElement("div");
         postCard.className = "post-card";
         
-        // Кнопка удаления поста
         const delBtn = (post.authorId === uid) ? `<button style="position:absolute;top:10px;right:10px;background:none;border:none;color:#ff5555;cursor:pointer" onclick="deletePost(${post.id})">🗑️</button>` : "";
 
         let pollHTML = "";
