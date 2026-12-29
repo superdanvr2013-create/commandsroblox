@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>DanTube</title>
+<!-- Подключаем Supabase ТОЛЬКО ОДИН РАЗ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
 body.light{--bg:#f4f6fa;--bg2:#fff;--bg3:#e6e9f0;--b:#d4d9e3;--t:#11141c;--m:#5b6478;--a:#ff0033;--c:#11141c;--ct:#fff}
@@ -295,7 +297,13 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 <div class="toast" id="toast"></div>
 
 <script>
-const DB="https://dantube-f1298-default-rtdb.firebaseio.com";
+// === SUPABASE CONFIGURATION (Уникальное имя для Roblox) ===
+const dantubeStorage = window.supabase.createClient(
+    'https://jtefugaflakspzxvxhel.supabase.co',
+    'sb_publishable_fOfQYpVFObzhZLm5nfHgNA_WUqXfBdf'
+);
+
+const DB="https://dantube-f1298-default-rtdb.firebaseio.com"; // Для метаданных и подписок
 const CATS=["Все","Игры","Влоги","Истории","Мини-фильмы","Мемы","Музыка","Shorts"];
 let videos=[],channelsMap={},cur=null,cat="Все",authorFilter="",paused=false,sIdx=0,timer=null,pubMode="script";
 let virtTime=0,lastFrame=0,spokenIdx=-1,speechGen=0,rate=1,vol=1,muted=false,showSubs=true,audioLang="ru-RU",qual="1080p",enCache={};
@@ -342,7 +350,6 @@ function imgToUrl(file,mw,mh,q=0.7){
     fr.onerror=()=>res("");fr.readAsDataURL(file);
   });
 }
-function fileToDataUrl(file){return new Promise(res=>{const fr=new FileReader();fr.onload=e=>res(e.target.result);fr.onerror=()=>res("");fr.readAsDataURL(file);});}
 function renderAva(a,img){return img?`<img src="${img}">`:(a||"😎");}
 function stopSpeech(){speechGen++;if("speechSynthesis"in window)speechSynthesis.cancel();}
 function setStatus(txt,ok=true){const el=document.getElementById("status");el.textContent=txt;el.style.color=ok?"#4ade80":"#f87171";}
@@ -459,7 +466,12 @@ async function deleteVideo(id){
   if(!v||!isOwner(v)||!confirm(`Удалить «${v.title}»?`))return;
   videos=videos.filter(x=>x.id!==id);
   if(cur&&cur.id===id)home(true);else drawFeed();
-  if(!v.isLocalOnly)try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
+  if(!v.isLocalOnly){
+      try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
+      if(v.storagePath) {
+          try{await dantubeStorage.storage.from('videos').remove([v.storagePath]);}catch(e){}
+      }
+  }
 }
 
 function editVideoModal(videoId) {
@@ -479,26 +491,13 @@ async function saveVideoEdit() {
     video.description = document.getElementById('editVideoDesc').value;
     const thumbFile = document.getElementById('editVideoThumb').files[0];
     if (thumbFile) video.thumbImg = await imgToUrl(thumbFile, 540, 304, 0.7);
-    const subsFile = document.getElementById('editVideoSubs').files[0];
-    if (subsFile) {
-        const reader = new FileReader();
-        reader.onload = async function(e) {
-            video.subtitles = e.target.result;
-            await updateVideoInCloud(video);
-            closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
-        };
-        reader.readAsText(subsFile);
-    } else {
-        await updateVideoInCloud(video);
-        closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
-    }
-}
-
-async function updateVideoInCloud(video) {
+    
     if (!video.isLocalOnly) {
-        try { await fetch(`${DB}/user_vids/${video.id}.json`, { method: 'PUT', body: JSON.stringify(video) }); } 
-        catch (e) { console.error("Ошибка обновления:", e); }
+        try { 
+            await fetch(`${DB}/user_vids/${video.id}.json`, { method: 'PATCH', body: JSON.stringify({title: video.title, description: video.description, thumbImg: video.thumbImg}) }); 
+        } catch (e) { console.error("Ошибка обновления:", e); }
     }
+    closeModals(); drawFeed(); showToast("Видео успешно обновлено!");
 }
 
 async function getTr(txt){
@@ -681,8 +680,36 @@ async function likeCur(){
 }
 function openAuthor(n){authorFilter=n;home(true);drawFeed();}
 function updateSubBtn(){const b=document.getElementById("subBtn"),c=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&(cur.ownerUid===uid||c.name===myCh.name))return(b.style.display="none");b.style.display="inline-block";b.textContent=subs.has(c.name)?"Вы подписаны ✓":"Подписаться";}
-function toggleSub(){const c=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&c.name===myCh.name)return;toggleSubByName(c.name);updateSubBtn();}
-function toggleSubByName(n){if(myCh&&n===myCh.name)return;subs.has(n)?subs.delete(n):subs.add(n);localStorage.setItem("dt_sub",JSON.stringify([...subs]));drawFeed();}
+
+// Исправленная функция подписки с сохранением в Firebase
+async function toggleSub(){
+    const c=getChInfo(cur.ch,cur.ownerUid,cur);
+    if(myCh&&c.name===myCh.name)return;
+    await toggleSubByName(c.name);
+    updateSubBtn();
+}
+
+async function toggleSubByName(n){
+    if(myCh&&n===myCh.name)return;
+    
+    // Обновляем локально
+    if(subs.has(n)){
+        subs.delete(n);
+    } else {
+        subs.add(n);
+    }
+    localStorage.setItem("dt_sub",JSON.stringify([...subs]));
+    
+    // Сохраняем в Firebase, чтобы друг видел
+    try {
+        await fetch(`${DB}/subscriptions/${uid}.json`, {
+            method: 'PUT',
+            body: JSON.stringify([...subs])
+        });
+    } catch(e) { console.log("Ошибка сохранения подписки:", e); }
+    
+    drawFeed();
+}
 
 function renderChat(){
     const l=cur.comments||[];
@@ -960,13 +987,13 @@ async function saveCh(){
 }
 
 async function saveToCloud(v){
-  setStatus("⏳ Публикация...");
+  setStatus("⏳ Публикация метаданных...");
   const res=await fetch(`${DB}/user_vids/${v.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});
   if(!res.ok)throw new Error("HTTP "+res.status);
   setStatus(`☁️ ${videos.length}`);
 }
 
-// Video Upload Logic with Smart Local/Cloud Handling
+// Video Upload Logic with Supabase Storage
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
@@ -997,58 +1024,51 @@ async function pubVid(){
               
               try {
                   const btn = document.getElementById("pubBtn");
-                  btn.disabled = true; btn.textContent = "⏳ Обработка...";
+                  btn.disabled = true; btn.textContent = "⏳ Загрузка в облако...";
                   
                   const progressDiv = document.getElementById("uploadProgress");
                   const bar = document.getElementById("uploadBar");
                   const status = document.getElementById("uploadStatus");
                   progressDiv.style.display = "block";
                   
-                  // Convert to Base64 for Firebase (Limit ~9MB)
-                  const videoData = await fileToDataUrl(f);
+                  // Upload to Supabase Storage using unique variable name
+                  const videoId = "f_" + Date.now();
+                  const filePath = `${videoId}.mp4`;
                   
-                  // Check size after conversion
-                  if (videoData.length > 9 * 1024 * 1024) {
-                      // Too big for cloud, save locally only
-                      const v = {
-                          id: "f_" + Date.now(), ts: Date.now(), ownerUid: uid, title: title,
-                          ch: myCh.name, ava: myCh.ava, avaImg: myCh.avaImg || "", chBanner: myCh.bannerImg || "",
-                          thumbImg: await imgToUrl(document.getElementById("vThumbFile").files[0], 540, 304, 0.7),
-                          cat: fmt === "film" ? "Мини-фильмы" : fmt === "short" ? "Shorts" : myCh.cat,
-                          type: fmt, dur: fmtSec(duration), views: 0, likes: 0,
-                          videoData: "", fileUrl: URL.createObjectURL(f), isLocalOnly: true,
-                          scenes: [{ h: "🎬", o: "📹", act: "walk", t: title, sec: duration }], comments: []
-                      };
-                      videos.unshift(v);
-                      progressDiv.style.display = "none";
-                      document.getElementById("vTitle").value = "";
-                      document.getElementById("vFile").value = "";
-                      document.getElementById("vThumbFile").value = "";
-                      closeModals(); drawFeed();
-                      showToast("⚠️ Видео сохранено локально (слишком большое для облака)");
-                  } else {
-                      // Fits in cloud
-                      const thumbImg = await imgToUrl(document.getElementById("vThumbFile").files[0], 540, 304, 0.7);
-                      const v = {
-                          id: "f_" + Date.now(), ts: Date.now(), ownerUid: uid, title: title,
-                          ch: myCh.name, ava: myCh.ava, avaImg: myCh.avaImg || "", chBanner: myCh.bannerImg || "",
-                          thumbImg: thumbImg, cat: fmt === "film" ? "Мини-фильмы" : fmt === "short" ? "Shorts" : myCh.cat,
-                          type: fmt, dur: fmtSec(duration), views: 0, likes: 0,
-                          videoData: videoData, fileUrl: "", isLocalOnly: false,
-                          scenes: [{ h: "🎬", o: "📹", act: "walk", t: title, sec: duration }], comments: []
-                      };
-                      videos.unshift(v);
-                      await saveToCloud(v);
-                      progressDiv.style.display = "none";
-                      document.getElementById("vTitle").value = "";
-                      document.getElementById("vFile").value = "";
-                      document.getElementById("vThumbFile").value = "";
-                      closeModals(); drawFeed();
-                      showToast("Видео успешно опубликовано!");
-                  }
+                  const { data, error } = await dantubeStorage.storage
+                      .from('videos')
+                      .upload(filePath, f, { cacheControl: '3600', upsert: false });
+
+                  if (error) throw error;
+
+                  // Get public URL
+                  const { data: urlData } = dantubeStorage.storage.from('videos').getPublicUrl(filePath);
+                  const publicUrl = urlData.publicUrl;
+                  
+                  const thumbImg = await imgToUrl(document.getElementById("vThumbFile").files[0], 540, 304, 0.7);
+                  
+                  const v = {
+                      id: videoId, ts: Date.now(), ownerUid: uid, title: title,
+                      ch: myCh.name, ava: myCh.ava, avaImg: myCh.avaImg || "", chBanner: myCh.bannerImg || "",
+                      thumbImg: thumbImg, cat: fmt === "film" ? "Мини-фильмы" : fmt === "short" ? "Shorts" : myCh.cat,
+                      type: fmt, dur: fmtSec(duration), views: 0, likes: 0,
+                      videoData: publicUrl, // Ссылка на Supabase
+                      fileUrl: "", storagePath: filePath, isLocalOnly: false,
+                      scenes: [{ h: "🎬", o: "📹", act: "walk", t: title, sec: duration }], comments: []
+                  };
+                  
+                  videos.unshift(v);
+                  await saveToCloud(v);
+                  
+                  progressDiv.style.display = "none";
+                  document.getElementById("vTitle").value = "";
+                  document.getElementById("vFile").value = "";
+                  document.getElementById("vThumbFile").value = "";
+                  closeModals(); drawFeed();
+                  showToast("Видео успешно опубликовано!");
               } catch (e) {
                   console.error(e);
-                  alert("Ошибка обработки видео.");
+                  alert("Ошибка загрузки: " + e.message);
               } finally {
                   const btn = document.getElementById("pubBtn");
                   btn.disabled = false; btn.textContent = "Опубликовать для всех";
