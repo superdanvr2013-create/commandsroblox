@@ -4,8 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>DanTube</title>
-<!-- Подключаем Supabase ТОЛЬКО ОДИН РАЗ -->
+<!-- Подключаем Supabase JS ТОЛЬКО ОДИН РАЗ -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// Инициализация Supabase ТОЛЬКО ОДИН РАЗ
+const SUPABASE_URL = 'https://jtefugaflakspzxvxhel.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_fOfQYpVFObzhZLm5nfHgNA_WUqXfBdf';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
 <style>
 :root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
 body.light{--bg:#f4f6fa;--bg2:#fff;--bg3:#e6e9f0;--b:#d4d9e3;--t:#11141c;--m:#5b6478;--a:#ff0033;--c:#11141c;--ct:#fff}
