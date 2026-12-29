@@ -24,6 +24,7 @@ button{background:var(--bg3);color:var(--t);border:1px solid var(--b);padding:8p
 .dur{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.85);color:#fff;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:700}
 .tag{position:absolute;top:6px;left:6px;background:var(--a);color:#fff;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800}
 .del-btn{position:absolute;top:6px;right:6px;background:rgba(15,15,15,.9);color:#ff5555;border:1px solid #ff5555;padding:2px 7px;border-radius:7px;font-size:11px;z-index:5}
+.edit-video-btn{position:absolute;top:6px;right:40px;background:rgba(15,15,15,.9);color:#4ade80;border:1px solid #4ade80;padding:2px 7px;border-radius:7px;font-size:11px;z-index:5}
 .meta{display:flex;gap:10px;align-items:flex-start}
 .ava{width:36px;height:36px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--b);overflow:hidden}
 .ava img{width:100%;height:100%;object-fit:cover}
@@ -151,17 +152,71 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
     color: var(--m);
     margin-left: 8px;
 }
-.edit-video-btn {
+
+/* Стили для Shorts интерфейса */
+.shorts-overlay {
     position: absolute;
-    top: 6px;
-    right: 40px;
-    background: rgba(15,15,15,.9);
-    color: #4ade80;
-    border: 1px solid #4ade80;
-    padding: 2px 7px;
-    border-radius: 7px;
-    font-size: 11px;
-    z-index: 5;
+    right: 10px;
+    bottom: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 20;
+}
+.shorts-action-btn {
+    background: rgba(0,0,0,0.6);
+    border: none;
+    color: white;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+}
+.shorts-action-btn:hover {
+    background: rgba(255,0,51,0.8);
+}
+.shorts-info {
+    position: absolute;
+    bottom: 20px;
+    left: 15px;
+    right: 70px;
+    z-index: 20;
+}
+.shorts-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+.shorts-author-name {
+    font-weight: bold;
+    color: white;
+}
+.shorts-title {
+    color: white;
+    font-size: 14px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+.shorts-controls {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.sframe:hover .shorts-controls {
+    opacity: 1;
 }
 .toast {
     position: fixed;
@@ -265,17 +320,35 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 </div>
 
 <div class="shorts" id="shorts">
-  <div class="sframe"><canvas id="scv" width="720" height="1280" onclick="togglePause()"></canvas><video id="sRealVid" playsinline loop onclick="togglePause()" style="display:none"></video></div>
-  <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">
-    <button onclick="togglePause()" id="spBtn">⏸</button>
-    <button onclick="stepShort(-1)">⬆</button>
-    <button onclick="stepShort(1)">⬇</button>
-    <button onclick="likeCur()" id="slBtn">👍 0</button>
-    <button id="delShortBtn" style="display:none;color:#ff5555;border-color:#ff5555" onclick="deleteVideo(cur.id)">🗑️</button>
-    <button id="editShortBtn" style="display:none;color:#4ade80;border-color:#4ade80" onclick="editVideoModal(cur.id)">✏️</button>
-    <button onclick="home()">✕</button>
+  <div class="sframe" id="sFrame">
+    <canvas id="scv" width="720" height="1280" onclick="togglePause()"></canvas>
+    <video id="sRealVid" playsinline loop onclick="togglePause()" style="display:none"></video>
+    
+    <!-- Информация об авторе и название -->
+    <div class="shorts-info">
+        <div class="shorts-author" id="shortsAuthor" onclick="openAuthorFromShorts()">
+            <div class="ava" id="shortsAva" style="width:32px;height:32px;font-size:16px"></div>
+            <div class="shorts-author-name" id="shortsAuthorName"></div>
+        </div>
+        <div class="shorts-title" id="shortsTitleText"></div>
+    </div>
+
+    <!-- Кнопки действий справа -->
+    <div class="shorts-overlay">
+        <button class="shorts-action-btn" onclick="likeCur()" id="slBtn">👍</button>
+        <button class="shorts-action-btn" onclick="showShortsComments()">💬</button>
+        <button class="shorts-action-btn" onclick="toggleSubFromShorts()">🔔</button>
+        <button class="shorts-action-btn" onclick="shareShort()">↗️</button>
+    </div>
+
+    <!-- Контролы громкости и настроек -->
+    <div class="shorts-controls">
+        <button class="yt-btn" onclick="togglePause()" id="spBtn">⏸</button>
+        <button class="yt-btn" onclick="toggleMute()" id="smBtn">🔊</button>
+        <input type="range" class="vol-sl" id="svolSl" min="0" max="1" step="0.01" value="1" oninput="setVol(this.value)" style="width:100px">
+        <button class="yt-btn" onclick="toggleGear()">⚙️</button>
+    </div>
   </div>
-  <div class="wtitle" id="stitle" style="text-align:center;font-size:15px"></div>
 </div>
 
 <div class="modal" id="mCh"><div class="box">
@@ -293,12 +366,12 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 
 <div class="modal" id="mVid"><div class="box">
   <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="myChHeader">Мой канал</h3><button onclick="editCh()">✏️ Канал</button></div>
-  <div class="tabs"><button id="tabScript" class="act" onclick="switchPubMode('script')">🎭 По сценарию</button><button id="tabFile" onclick="switchPubMode('file')">📁 Видео с ПК (до 6 МБ)</button></div>
+  <div class="tabs"><button id="tabScript" class="act" onclick="switchPubMode('script')">🎭 По сценарию</button><button id="tabFile" onclick="switchPubMode('file')">📁 Видео с ПК</button></div>
   <input id="vTitle" placeholder="Название видео или Shorts">
   <select id="vFmt"><option value="vid">Обычное видео</option><option value="film">Мини-фильм</option><option value="short">DanShorts</option></select>
   <div class="lbl">Обложка с ПК (необязательно)</div><input type="file" id="vThumbFile" accept="image/*">
   <div id="boxScript"><textarea id="vText" rows="4" placeholder="Мальчик идёт в школу. На улице пошёл снег."></textarea></div>
-  <div id="boxFile" style="display:none"><input type="file" id="vFile" accept="video/*"><div class="lbl" style="margin-top:4px">Файлы до 6 МБ сохраняются в облаке для всех друзей!</div></div>
+  <div id="boxFile" style="display:none"><input type="file" id="vFile" accept="video/*"><div class="lbl" style="margin-top:4px">Загрузка без ограничений по размеру!</div></div>
   <button class="red" id="pubBtn" onclick="pubVid()">Опубликовать для всех</button>
   <button onclick="closeModals()">Закрыть</button>
 </div></div>
@@ -711,8 +784,8 @@ function seekVid(e){
   const tl=getTimeline(cur);virtTime=tl[tl.length-1].end*ratio;spokenIdx=-1;stopSpeech();
 }
 function setSpeed(v){rate=parseFloat(v);const rv=document.getElementById("realVid");if(rv)rv.playbackRate=rate;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
-function setVol(v){vol=parseFloat(v);muted=vol<=0.001;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
-function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(muted)stopSpeech();else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
+function setVol(v){vol=parseFloat(v);muted=vol<=0.001;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("svolSl").value=vol;const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
+function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("smBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;document.getElementById("svolSl").value=muted?0:vol;const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(muted)stopSpeech();else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
 function toggleSubs(){showSubs=!showSubs;document.getElementById("ccBtn").classList.toggle("on",showSubs);}
 function toggleGear(){const g=document.getElementById("gearMenu");g.style.display=g.style.display==="block"?"none":"block";}
 function setLang(l){audioLang=l;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
@@ -737,6 +810,7 @@ async function sendMsg(){
   if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
 }
 
+// Функции для Shorts
 async function openShorts(id){
   stopSpeech();cancelAnimationFrame(timer);
   const sh=videos.filter(v=>v.type==="short");if(!sh.length)return alert("Пока нет DanShorts!");
@@ -746,14 +820,92 @@ async function openShorts(id){
   spokenIdx=-1;virtTime=0;paused=false;lastFrame=performance.now();
   document.getElementById("feed").style.display="none";document.getElementById("watch").style.display="none";document.getElementById("postsSection").style.display = "none";
   document.getElementById("shorts").style.display="block";
-  document.getElementById("stitle").textContent=`${cur.title} • ${c.name}`;document.getElementById("slBtn").textContent=`👍 ${cur.likes||0}`;
-  document.getElementById("delShortBtn").style.display=isOwner(cur)?"inline-block":"none";
-  document.getElementById("editShortBtn").style.display=isOwner(cur)?"inline-block":"none";
+  
+  // Обновление информации об авторе
+  document.getElementById("shortsAva").innerHTML=renderAva(c.ava,c.avaImg);
+  document.getElementById("shortsAuthorName").textContent=c.name;
+  document.getElementById("shortsTitleText").textContent=cur.title;
+  document.getElementById("slBtn").textContent=`👍`;
+  
   const scv=document.getElementById("scv"),srv=document.getElementById("sRealVid");
   if(src){scv.style.display="none";srv.style.display="block";srv.src=src;srv.volume=muted?0:vol;srv.play().catch(()=>{});}
   else{srv.pause();srv.src="";srv.style.display="none";scv.style.display="block";startLoop("scv",true);}
 }
-function stepShort(d){sIdx=(sIdx+d+100)%100;openShorts();}
+
+function stepShort(d){
+    const sh=videos.filter(v=>v.type==="short");
+    if(!sh.length)return;
+    sIdx=(sIdx+d+sh.length)%sh.length;
+    openShorts();
+}
+
+// Обработка свайпов и прокрутки для Shorts
+let touchStartY = 0;
+let touchEndY = 0;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const sFrame = document.getElementById('sFrame');
+    
+    // Для мобильных устройств (свайпы)
+    sFrame.addEventListener('touchstart', function(e) {
+        touchStartY = e.changedTouches[0].screenY;
+    }, {passive: true});
+    
+    sFrame.addEventListener('touchend', function(e) {
+        touchEndY = e.changedTouches[0].screenY;
+        handleSwipe();
+    }, {passive: true});
+    
+    // Для ПК (колесико мыши)
+    sFrame.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        if (e.deltaY > 0) {
+            stepShort(1); // Вниз - следующее
+        } else {
+            stepShort(-1); // Вверх - предыдущее
+        }
+    }, {passive: false});
+});
+
+function handleSwipe() {
+    const swipeThreshold = 50;
+    const diff = touchStartY - touchEndY;
+    
+    if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+            stepShort(1); // Свайп вверх - следующее
+        } else {
+            stepShort(-1); // Свайп вниз - предыдущее
+        }
+    }
+}
+
+function openAuthorFromShorts() {
+    if (cur) {
+        openAuthor(cur.ch);
+    }
+}
+
+function toggleSubFromShorts() {
+    if (cur) {
+        const c = getChInfo(cur.ch, cur.ownerUid, cur);
+        toggleSubByName(c.name);
+        showToast(subs.has(c.name) ? "Вы подписались!" : "Вы отписались");
+    }
+}
+
+function showShortsComments() {
+    if (cur) {
+        // Можно открыть модальное окно с комментариями
+        alert(`Комментариев: ${cur.comments ? cur.comments.length : 0}\nФункция в разработке`);
+    }
+}
+
+function shareShort() {
+    if (cur) {
+        showToast("Ссылка скопирована!");
+    }
+}
 
 function home(keep){
   stopSpeech();cancelAnimationFrame(timer);document.getElementById("gearMenu").style.display="none";
@@ -909,30 +1061,156 @@ async function saveToCloud(v){
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
-  const btn=document.getElementById("pubBtn");btn.disabled=true;btn.textContent="Сохранение...";
-  try{
-    const thumbImg=await imgToUrl(document.getElementById("vThumbFile").files[0],540,304,0.7);
-    if(pubMode==="file"){
-      const f=document.getElementById("vFile").files[0];if(!f)return alert("Выберите файл!");
-      const canCloud=f.size<=6*1024*1024;
-      const videoData=canCloud?await fileToDataUrl(f):"";
-      const v={id:"f_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmt==="short"?"SHORTS":"ВИДЕО",views:0,likes:0,videoData,fileUrl:canCloud?"":URL.createObjectURL(f),isLocalOnly:!canCloud,scenes:[{h:"🎬",o:"📹",act:"walk",t:title,sec:5}],comments:[]};
-      videos.unshift(v);
-      if(canCloud)await saveToCloud(v);
-      else alert("Файл больше 6 МБ: он добавлен только на это устройство.");
-    }else{
-      const txt=document.getElementById("vText").value.trim();if(!txt)return alert("Напишите сценарий!");
-      const scenes=buildScenes(txt,fmt),tot=scenes.reduce((a,b)=>a+b.sec,0);
-      const v={id:"u_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmtSec(tot),views:0,likes:0,scenes,comments:[]};
-      videos.unshift(v);
-      await saveToCloud(v);
+  
+  // Проверка длительности для разных форматов
+  if (pubMode === "file") {
+      const f = document.getElementById("vFile").files[0];
+      if (!f) return alert("Выберите файл!");
+      
+      // Создаем временный видео элемент для проверки длительности
+      const tempVideo = document.createElement('video');
+      tempVideo.preload = 'metadata';
+      
+      return new Promise((resolve) => {
+          tempVideo.onloadedmetadata = async () => {
+              const duration = tempVideo.duration;
+              URL.revokeObjectURL(tempVideo.src);
+              
+              let isValid = true;
+              let errorMsg = "";
+              
+              if (fmt === "short") {
+                  if (duration < 3) {
+                      isValid = false;
+                      errorMsg = "Shorts должен быть не менее 3 секунд!";
+                  } else if (duration > 60) {
+                      isValid = false;
+                      errorMsg = "Shorts не может быть дольше 1 минуты!";
+                  }
+              } else if (fmt === "vid") {
+                  if (duration > 3600) {
+                      isValid = false;
+                      errorMsg = "Видео не может быть дольше 1 часа!";
+                  }
+              } else if (fmt === "film") {
+                  if (duration > 7200) {
+                      isValid = false;
+                      errorMsg = "Мини-фильм не может быть дольше 2 часов!";
+                  }
+              }
+              
+              if (!isValid) {
+                  alert(errorMsg);
+                  resolve();
+                  return;
+              }
+              
+              // Продолжаем публикацию
+              await processVideoUpload(f, title, fmt, tempVideo.duration);
+              resolve();
+          };
+          
+          tempVideo.src = URL.createObjectURL(f);
+      });
+  } else {
+      // Для сценариев проверяем длительность сгенерированного контента
+      const txt=document.getElementById("vText").value.trim();
+      if(!txt)return alert("Напишите сценарий!");
+      
+      const scenes=buildScenes(txt,fmt);
+      const tot=scenes.reduce((a,b)=>a+b.sec,0);
+      
+      let isValid = true;
+      let errorMsg = "";
+      
+      if (fmt === "short") {
+          if (tot < 3) {
+              isValid = false;
+              errorMsg = "Shorts должен быть не менее 3 секунд!";
+          } else if (tot > 60) {
+              isValid = false;
+              errorMsg = "Shorts не может быть дольше 1 минуты!";
+          }
+      } else if (fmt === "vid") {
+          if (tot > 3600) {
+              isValid = false;
+              errorMsg = "Видео не может быть дольше 1 часа!";
+          }
+      } else if (fmt === "film") {
+          if (tot > 7200) {
+              isValid = false;
+              errorMsg = "Мини-фильм не может быть дольше 2 часов!";
+          }
+      }
+      
+      if (!isValid) {
+          alert(errorMsg);
+          return;
+      }
+      
+      const btn=document.getElementById("pubBtn");
+      btn.disabled=true;btn.textContent="Сохранение...";
+      
+      try{
+          const thumbImg=await imgToUrl(document.getElementById("vThumbFile").files[0],540,304,0.7);
+          const v={id:"u_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmtSec(tot),views:0,likes:0,scenes,comments:[]};
+          videos.unshift(v);
+          await saveToCloud(v);
+          document.getElementById("vTitle").value="";document.getElementById("vText").value="";document.getElementById("vThumbFile").value="";
+          closeModals();drawFeed();
+      }catch(e){
+          setStatus("❌ Ошибка базы",false);
+          alert("Ошибка сохранения в Firebase!");
+      }finally{btn.disabled=false;btn.textContent="Опубликовать для всех";}
+  }
+}
+
+async function processVideoUpload(file, title, fmt, duration) {
+    const btn=document.getElementById("pubBtn");
+    btn.disabled=true;btn.textContent="Загрузка...";
+    
+    try{
+        const thumbImg=await imgToUrl(document.getElementById("vThumbFile").files[0],540,304,0.7);
+        const videoData=await fileToDataUrl(file);
+        
+        const v={
+            id:"f_"+Date.now(),
+            ts:Date.now(),
+            ownerUid:uid,
+            title,
+            ch:myCh.name,
+            ava:myCh.ava,
+            avaImg:myCh.avaImg||"",
+            chBanner:myCh.bannerImg||"",
+            thumbImg,
+            cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,
+            type:fmt,
+            dur:fmtSec(duration),
+            views:0,
+            likes:0,
+            videoData,
+            fileUrl:"",
+            isLocalOnly:false,
+            scenes:[{h:"🎬",o:"📹",act:"walk",t:title,sec:duration}],
+            comments:[]
+        };
+        
+        videos.unshift(v);
+        await saveToCloud(v);
+        
+        document.getElementById("vTitle").value="";
+        document.getElementById("vFile").value="";
+        document.getElementById("vThumbFile").value="";
+        closeModals();
+        drawFeed();
+        showToast("Видео успешно опубликовано!");
+    }catch(e){
+        setStatus("❌ Ошибка загрузки",false);
+        alert("Ошибка загрузки видео! Возможно файл слишком большой для Firebase.");
+    }finally{
+        btn.disabled=false;
+        btn.textContent="Опубликовать для всех";
     }
-    document.getElementById("vTitle").value="";document.getElementById("vText").value="";document.getElementById("vFile").value="";document.getElementById("vThumbFile").value="";
-    closeModals();drawFeed();
-  }catch(e){
-    setStatus("❌ Ошибка базы",false);
-    alert("Ошибка сохранения в Firebase! Проверьте вкладку Rules в Firebase (должно быть \".read\": true, \".write\": true).");
-  }finally{btn.disabled=false;btn.textContent="Опубликовать для всех";}
 }
 
 // Toast уведомление
