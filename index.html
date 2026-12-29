@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>DanTube</title>
+<title>DanTube Pro</title>
+<!-- Подключаем FFmpeg для сжатия видео -->
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
 <style>
 :root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
 body.light{--bg:#f4f6fa;--bg2:#fff;--bg3:#e6e9f0;--b:#d4d9e3;--t:#11141c;--m:#5b6478;--a:#ff0033;--c:#11141c;--ct:#fff}
@@ -60,19 +62,9 @@ canvas,#realVid{width:100%;height:100%;display:block;object-fit:contain;backgrou
 .rec-thumb{width:130px;aspect-ratio:16/9;background:#141928;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;flex-shrink:0;overflow:hidden}
 .rec-thumb img,.rec-thumb video{width:100%;height:100%;object-fit:cover}
 
-/* Shorts Layout Fix */
-.shorts-container {
-    display: none;
-    max-width: 1100px;
-    margin: 12px auto;
-    padding: 0 12px;
-    grid-template-columns: 400px 1fr;
-    gap: 20px;
-}
-@media(max-width: 900px) {
-    .shorts-container { grid-template-columns: 1fr; }
-}
-
+/* Shorts Layout */
+.shorts-container { display: none; max-width: 1100px; margin: 12px auto; padding: 0 12px; grid-template-columns: 400px 1fr; gap: 20px; }
+@media(max-width: 900px) { .shorts-container { grid-template-columns: 1fr; } }
 .sframe{aspect-ratio:9/16;max-height:80vh;width:100%;background:#111625;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--b); margin: 0 auto;}
 .sframe video{width:100%;height:100%;object-fit:cover;background:#000}
 .nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:6px;z-index:30}
@@ -85,7 +77,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 .lbl{font-size:11px;color:var(--m);margin-bottom:-4px}
 #status{font-size:11px;color:#4ade80;padding:2px 8px;background:#14532d55;border-radius:10px}
 
-/* Новые стили */
+/* Posts & UI */
 .posts-section { display: none; max-width: 800px; margin: 20px auto; padding: 0 14px; }
 .post-card { background: var(--bg2); border: 1px solid var(--b); border-radius: 14px; padding: 16px; margin-bottom: 16px; position: relative; }
 .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -95,16 +87,16 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 .post-content { line-height: 1.5; margin-bottom: 12px; }
 .poll-container { background: var(--bg3); border-radius: 10px; padding: 12px; margin-top: 8px; }
 .poll-option { display: flex; justify-content: space-between; align-items: center; padding: 8px; margin-bottom: 6px; background: var(--bg); border-radius: 6px; cursor: pointer; }
-.poll-option:hover { background: var(--bg2); }
 .poll-bar { flex: 1; height: 6px; background: var(--b); border-radius: 3px; margin: 0 10px; overflow: hidden; }
 .poll-progress { height: 100%; background: var(--a); border-radius: 3px; }
 .create-post { background: var(--bg2); border: 1px solid var(--b); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
 .subscriber-count { font-size: 14px; color: var(--m); margin-left: 8px; }
 
-/* Shorts UI */
+/* Shorts UI Elements */
 .shorts-overlay { position: absolute; right: 10px; bottom: 100px; display: flex; flex-direction: column; gap: 15px; z-index: 20; }
-.shorts-action-btn { background: rgba(0,0,0,0.6); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; backdrop-filter: blur(4px); }
-.shorts-action-btn:hover { background: rgba(255,0,51,0.8); }
+.shorts-action-btn { background: rgba(0,0,0,0.6); border: none; color: white; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; backdrop-filter: blur(4px); transition: 0.2s; }
+.shorts-action-btn:hover { background: rgba(255,0,51,0.8); transform: scale(1.1); }
+.shorts-action-btn.active { background: var(--a); color: white; }
 .shorts-info { position: absolute; bottom: 20px; left: 15px; right: 70px; z-index: 20; }
 .shorts-author { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; }
 .shorts-author-name { font-weight: bold; color: white; }
@@ -116,25 +108,14 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 .comment-actions { float: right; font-size: 11px; cursor: pointer; color: var(--m); margin-left: 10px; }
 .comment-actions:hover { color: var(--a); }
 
-/* Shorts Comments Side Panel */
-.shorts-side-chat {
-    background: var(--bg2);
-    border: 1px solid var(--b);
-    border-radius: 14px;
-    padding: 12px;
-    height: 80vh;
-    display: flex;
-    flex-direction: column;
-}
-.shorts-chat-box {
-    flex: 1;
-    overflow-y: auto;
-    font-size: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 10px;
-}
+/* Shorts Side Chat */
+.shorts-side-chat { background: var(--bg2); border: 1px solid var(--b); border-radius: 14px; padding: 12px; height: 80vh; display: flex; flex-direction: column; transition: all 0.3s ease; opacity: 1; transform: translateX(0); }
+.shorts-side-chat.hidden { display: none; opacity: 0; transform: translateX(20px); }
+.shorts-chat-box { flex: 1; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+
+/* Progress Bar for Upload */
+.upload-progress { width: 100%; height: 4px; background: var(--bg3); border-radius: 2px; margin-top: 8px; overflow: hidden; display: none; }
+.upload-bar { height: 100%; background: var(--a); width: 0%; transition: width 0.3s; }
 </style>
 </head>
 <body>
@@ -150,7 +131,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 <div class="cats" id="cats"></div>
 <div class="grid" id="feed"></div>
 
-<!-- Секция записей -->
+<!-- Posts Section -->
 <div class="posts-section" id="postsSection">
     <div class="create-post" id="createPostBox" style="display: none;">
         <h3>Создать запись</h3>
@@ -167,6 +148,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
     <div id="postsList"></div>
 </div>
 
+<!-- Watch Page -->
 <div id="watch">
   <div class="watch-wrap">
     <div>
@@ -216,11 +198,11 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
         <div style="display:flex;gap:6px"><input id="cin" placeholder="Комментарий..."><button class="red" onclick="sendMsg()">➤</button></div>
       </div>
     </div>
-    <div><b style="display:block;margin-bottom:8px">Рекомендации (Видео и Shorts)</b><div class="rec-list" id="recList"></div></div>
+    <div><b style="display:block;margin-bottom:8px">Рекомендации</b><div class="rec-list" id="recList"></div></div>
   </div>
 </div>
 
-<!-- Обновленная структура Shorts -->
+<!-- Shorts Container -->
 <div class="shorts-container" id="shortsContainer">
   <div class="sframe" id="sFrame">
     <canvas id="scv" width="720" height="1280" onclick="togglePause()"></canvas>
@@ -236,7 +218,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 
     <div class="shorts-overlay">
         <button class="shorts-action-btn" onclick="likeCur()" id="slBtn">👍</button>
-        <button class="shorts-action-btn" onclick="focusShortsChat()">💬</button>
+        <button class="shorts-action-btn" onclick="toggleShortsChat()" id="chatToggleBtn">💬</button>
         <button class="shorts-action-btn" onclick="toggleSubFromShorts()">🔔</button>
     </div>
 
@@ -248,9 +230,12 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
     </div>
   </div>
 
-  <!-- Боковая панель комментариев для Shorts -->
-  <div class="shorts-side-chat">
-      <b style="margin-bottom:10px">Комментарии к Shorts</b>
+  <!-- Side Chat for Shorts -->
+  <div class="shorts-side-chat" id="shortsSideChat">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <b>Комментарии</b>
+          <button onclick="toggleShortsChat()" style="background:none;border:none;color:var(--m);cursor:pointer">✕</button>
+      </div>
       <div class="shorts-chat-box" id="shortsCbox"></div>
       <div style="display:flex;gap:6px">
           <input id="shortsCin" placeholder="Комментарий...">
@@ -259,12 +244,13 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   </div>
 </div>
 
+<!-- Modals -->
 <div class="modal" id="mCh"><div class="box">
   <h3>Настройка канала</h3>
   <div class="lbl">Смайлик-аватарка</div>
   <select id="chAva"><option>😎</option><option>🦊</option><option>🤖</option><option>🐱</option><option>🎮</option><option>⛄</option><option>👑</option><option>🔥</option></select>
-  <div class="lbl">Фото аватарки с ПК (необязательно)</div><input type="file" id="chAvaFile" accept="image/*">
-  <div class="lbl">Баннер канала с ПК (необязательно)</div><input type="file" id="chBannerFile" accept="image/*">
+  <div class="lbl">Фото аватарки с ПК</div><input type="file" id="chAvaFile" accept="image/*">
+  <div class="lbl">Баннер канала</div><input type="file" id="chBannerFile" accept="image/*">
   <div class="lbl">Имя канала</div><input id="chName" placeholder="Введите имя канала">
   <div class="lbl">Тема</div><select id="chCat"><option>Игры</option><option>Влоги</option><option>Истории</option><option>Мини-фильмы</option><option>Мемы</option><option>Музыка</option></select>
   <div class="lbl">Описание</div><textarea id="chDesc" placeholder="О чём канал?"></textarea>
@@ -277,9 +263,13 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   <div class="tabs"><button id="tabScript" class="act" onclick="switchPubMode('script')">🎭 По сценарию</button><button id="tabFile" onclick="switchPubMode('file')">📁 Видео с ПК</button></div>
   <input id="vTitle" placeholder="Название видео или Shorts">
   <select id="vFmt"><option value="vid">Обычное видео</option><option value="film">Мини-фильм</option><option value="short">DanShorts</option></select>
-  <div class="lbl">Обложка с ПК (необязательно)</div><input type="file" id="vThumbFile" accept="image/*">
-  <div id="boxScript"><textarea id="vText" rows="4" placeholder="Мальчик идёт в школу. На улице пошёл снег."></textarea></div>
-  <div id="boxFile" style="display:none"><input type="file" id="vFile" accept="video/*"><div class="lbl" style="margin-top:4px">Загрузка без ограничений по размеру!</div></div>
+  <div class="lbl">Обложка (необязательно)</div><input type="file" id="vThumbFile" accept="image/*">
+  <div id="boxScript"><textarea id="vText" rows="4" placeholder="Мальчик идёт в школу..."></textarea></div>
+  <div id="boxFile" style="display:none">
+      <input type="file" id="vFile" accept="video/*">
+      <div class="upload-progress" id="uploadProgress"><div class="upload-bar" id="uploadBar"></div></div>
+      <div class="lbl" style="margin-top:4px" id="uploadStatus">Загрузка без ограничений (сжимается до 1080p)</div>
+  </div>
   <button class="red" id="pubBtn" onclick="pubVid()">Опубликовать для всех</button>
   <button onclick="closeModals()">Закрыть</button>
 </div></div>
@@ -287,15 +277,11 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 <div class="modal" id="editVideoModal">
     <div class="box">
         <h3>✏️ Редактировать видео</h3>
-        <div class="lbl">Название видео</div>
-        <input id="editVideoTitle" placeholder="Новое название">
-        <div class="lbl">Описание</div>
-        <textarea id="editVideoDesc" rows="3" placeholder="Описание видео"></textarea>
-        <div class="lbl">Новая обложка (необязательно)</div>
-        <input type="file" id="editVideoThumb" accept="image/*">
-        <div class="lbl">Файл субтитров (.vtt или .srt)</div>
-        <input type="file" id="editVideoSubs" accept=".vtt,.srt">
-        <button class="red" onclick="saveVideoEdit()">💾 Сохранить изменения</button>
+        <div class="lbl">Название</div><input id="editVideoTitle">
+        <div class="lbl">Описание</div><textarea id="editVideoDesc" rows="3"></textarea>
+        <div class="lbl">Новая обложка</div><input type="file" id="editVideoThumb" accept="image/*">
+        <div class="lbl">Субтитры (.vtt/.srt)</div><input type="file" id="editVideoSubs" accept=".vtt,.srt">
+        <button class="red" onclick="saveVideoEdit()">💾 Сохранить</button>
         <button onclick="closeModals()">Отмена</button>
     </div>
 </div>
@@ -327,6 +313,11 @@ const R=a=>a[Math.floor(Math.random()*a.length)];
 
 let posts = JSON.parse(localStorage.getItem("dt_posts") || "[]");
 let currentEditingVideoId = null;
+let isShortsChatOpen = true; // По умолчанию открыто
+
+// FFmpeg Setup
+const { createFFmpeg, fetchFile } = FFmpeg;
+const ffmpeg = createFFmpeg({ log: true });
 
 const HD=[[["мальчик","парень","школьник","ребёнок","друг","человек","он"],"👦"],[["девочка","девушка","подруга","она","мама"],"👧"],[["кот","кошка","котик"],"🐱"],[["собака","пёс"],"🐶"],[["снеговик"],"⛄"],[["робот"],"🤖"],[["полицейский","коп"],"👮"],[["космонавт"],"🧑‍🚀"],[["клоун","тролль"],"🤡"],[["призрак","монстр"],"👻"],[["бегун","паркур"],"🏃"]];
 const OD=[[["школ","урок","класс"],"🏫"],[["дом","квартир","комнат"],"🏠"],[["магазин","супермаркет"],"🏪"],[["кино","кинотеатр","фильм"],"🎬"],[["замок","башн","дворец"],"🏰"],[["здан","офис","город","улиц"],"🏢"],[["машин","авто","тачк","автобус"],"🚗"],[["поезд","метро"],"🚆"],[["самолёт","небо"],"✈️"],[["ракет","космос","лун"],"🚀"],[["лес","дерев","парк"],"🌲"],[["гор","вулкан","лав"],"🌋"],[["мор","океан","вод","рек"],"🌊"],[["снег","зима","лёд","сугроб"],"❄️"],[["дожд","гроз","молн"],"⛈️"],[["солн","жар"],"☀️"],[["еда","пицц","бургер","кафе","холодильник"],"🍕"],[["компьютер","игр","роблокс","майнкрафт"],"🎮"],[["книг","библиотек"],"📚"],[["деньг","золот","алмаз","сундук"],"💎"],[["двер","портал"],"🚪"],[["мяч","футбол"],"⚽"],[["музык","гитар","песн"],"🎸"]];
@@ -371,15 +362,20 @@ function toggleTheme(){
 
 async function init(){
   if(localStorage.getItem("dt_theme")==="light"){document.body.classList.add("light");document.getElementById("themeBtn").textContent="🌙";}
-  // Мгновенная загрузка из кэша
   const cached=JSON.parse(localStorage.getItem("dt_vids_cache")||"[]");
   if(cached.length)videos=cached;
+  renderCats();drawFeed();
   
-  renderCats();
-  drawFeed(); // Рисуем сразу
+  // Initialize FFmpeg in background
+  try {
+      if (!ffmpeg.isLoaded()) {
+          setStatus("⏳ Загрузка движка сжатия...");
+          await ffmpeg.load();
+          setStatus("☁️ Готов");
+      }
+  } catch(e) { console.log("FFmpeg load error", e); }
   
-  // Запускаем синхронизацию в фоне, не блокируя интерфейс
-  syncCloud(); 
+  await syncCloud();
   startAutoRefresh();
 }
 
@@ -681,7 +677,6 @@ function setVol(v){
 function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("smBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;document.getElementById("svolSl").value=muted?0:vol;const rv=document.getElementById("realVid");const srv=document.getElementById("sRealVid");if(rv)rv.volume=muted?0:vol;if(srv)srv.volume=muted?0:vol;if(muted)stopSpeech();else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
 function toggleSubs(){showSubs=!showSubs;document.getElementById("ccBtn").classList.toggle("on",showSubs);}
 function toggleGear(){
-    // Исправлено: теперь работает и для Shorts, так как меню одно и то же
     const g=document.getElementById("gearMenu");
     g.style.display=g.style.display==="block"?"none":"block";
 }
@@ -693,8 +688,12 @@ async function likeCur(){
   if(!cur)return;
   if(likedIds.has(cur.id)){likedIds.delete(cur.id);cur.likes=Math.max(0,(cur.likes||1)-1);}else{likedIds.add(cur.id);cur.likes=(cur.likes||0)+1;}
   localStorage.setItem("dt_liked",JSON.stringify([...likedIds]));
+  
+  // Update UI immediately
   document.getElementById("lBtn").textContent=`👍 ${cur.likes}`;
-  document.getElementById("slBtn").textContent=`👍`;
+  const slBtn = document.getElementById("slBtn");
+  if(slBtn) slBtn.textContent = `👍`;
+  
   if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/likes.json`,{method:"PUT",body:JSON.stringify(cur.likes)});}catch(e){}
 }
 function openAuthor(n){authorFilter=n;home(true);drawFeed();}
@@ -730,7 +729,7 @@ async function deleteComment(index) {
     if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
 }
 
-// Функции для Shorts
+// Shorts Functions
 async function openShorts(id){
   stopSpeech();cancelAnimationFrame(timer);
   const sh=videos.filter(v=>v.type==="short");if(!sh.length)return alert("Пока нет DanShorts!");
@@ -742,16 +741,15 @@ async function openShorts(id){
   document.getElementById("feed").style.display="none";
   document.getElementById("watch").style.display="none";
   document.getElementById("postsSection").style.display = "none";
-  
-  // Показываем контейнер Shorts (Grid)
   document.getElementById("shortsContainer").style.display="grid";
   
   document.getElementById("shortsAva").innerHTML=renderAva(c.ava,c.avaImg);
   document.getElementById("shortsAuthorName").textContent=c.name;
   document.getElementById("shortsTitleText").textContent=cur.title;
-  document.getElementById("slBtn").textContent=`👍`;
   
-  // Обновляем чат справа
+  // Reset chat visibility state for new short
+  isShortsChatOpen = true;
+  updateShortsChatUI();
   renderShortsChat();
   
   const scv=document.getElementById("scv"),srv=document.getElementById("sRealVid");
@@ -759,8 +757,21 @@ async function openShorts(id){
   else{srv.pause();srv.src="";srv.style.display="none";scv.style.display="block";startLoop("scv",true);}
 }
 
-function focusShortsChat() {
-    document.getElementById("shortsCin").focus();
+function toggleShortsChat() {
+    isShortsChatOpen = !isShortsChatOpen;
+    updateShortsChatUI();
+}
+
+function updateShortsChatUI() {
+    const chat = document.getElementById("shortsSideChat");
+    const btn = document.getElementById("chatToggleBtn");
+    if (isShortsChatOpen) {
+        chat.classList.remove("hidden");
+        btn.classList.add("active");
+    } else {
+        chat.classList.add("hidden");
+        btn.classList.remove("active");
+    }
 }
 
 function stepShort(d){
@@ -800,7 +811,6 @@ function toggleSubFromShorts() {
     }
 }
 
-// Комментарии для Shorts (Боковая панель)
 function renderShortsChat() {
     if (!cur) return;
     const l = cur.comments || [];
@@ -838,7 +848,7 @@ function home(keep){
   document.getElementById("feed").style.display="grid";drawFeed();
 }
 
-// Функции для записей
+// Posts Functions
 function showPosts() {
     document.getElementById("feed").style.display = "none";
     document.getElementById("watch").style.display = "none";
@@ -974,6 +984,42 @@ async function saveToCloud(v){
   setStatus(`☁️ ${videos.length}`);
 }
 
+// Video Compression & Upload Logic
+async function compressVideo(file) {
+    const progressDiv = document.getElementById("uploadProgress");
+    const bar = document.getElementById("uploadBar");
+    const status = document.getElementById("uploadStatus");
+    
+    progressDiv.style.display = "block";
+    status.textContent = "⏳ Сжатие видео до 1080p... Это может занять время.";
+    
+    if (!ffmpeg.isLoaded()) await ffmpeg.load();
+    
+    const inputName = 'input.mp4';
+    const outputName = 'output.mp4';
+    
+    ffmpeg.FS('writeFile', inputName, await fetchFile(file));
+    
+    // Compress to 1080p with optimized bitrate for web
+    // -c:v libx264: Codec
+    // -preset ultrafast: Faster compression (larger file but quicker)
+    // -crf 28: Quality factor (higher = smaller file, lower = better quality). 28 is good balance.
+    // -vf scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black: Resize to 1080p keeping aspect ratio
+    await ffmpeg.run('-i', inputName, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-vf', 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black', '-c:a', 'aac', '-b:a', '128k', outputName);
+    
+    const data = ffmpeg.FS('readFile', outputName);
+    const compressedBlob = new Blob([data.buffer], { type: 'video/mp4' });
+    
+    // Cleanup
+    ffmpeg.FS('unlink', inputName);
+    ffmpeg.FS('unlink', outputName);
+    
+    progressDiv.style.display = "none";
+    status.textContent = "✅ Видео готово к загрузке!";
+    
+    return compressedBlob;
+}
+
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
@@ -981,12 +1027,15 @@ async function pubVid(){
   if (pubMode === "file") {
       const f = document.getElementById("vFile").files[0];
       if (!f) return alert("Выберите файл!");
+      
       const tempVideo = document.createElement('video');
       tempVideo.preload = 'metadata';
+      
       return new Promise((resolve) => {
           tempVideo.onloadedmetadata = async () => {
               const duration = tempVideo.duration;
               URL.revokeObjectURL(tempVideo.src);
+              
               let isValid = true; let errorMsg = "";
               if (fmt === "short") {
                   if (duration < 3) { isValid = false; errorMsg = "Shorts должен быть не менее 3 секунд!"; } 
@@ -996,13 +1045,60 @@ async function pubVid(){
               } else if (fmt === "film") {
                   if (duration > 7200) { isValid = false; errorMsg = "Мини-фильм не может быть дольше 2 часов!"; }
               }
+              
               if (!isValid) { alert(errorMsg); resolve(); return; }
-              await processVideoUpload(f, title, fmt, tempVideo.duration);
+              
+              // Compress and upload
+              try {
+                  const btn = document.getElementById("pubBtn");
+                  btn.disabled = true; btn.textContent = "⏳ Обработка...";
+                  
+                  let finalFile = f;
+                  // Only compress if it's likely too big or just to ensure 1080p standard
+                  // We always compress to ensure it fits DB limit and is 1080p
+                  finalFile = await compressVideo(f);
+                  
+                  const videoData = await fileToDataUrl(finalFile);
+                  
+                  // Check size after compression
+                  if (videoData.length > 9.5 * 1024 * 1024) {
+                      alert("Даже после сжатия видео слишком большое для базы данных. Попробуйте выбрать файл поменьше.");
+                      btn.disabled = false; btn.textContent = "Опубликовать для всех";
+                      resolve(); return;
+                  }
+                  
+                  const thumbImg = await imgToUrl(document.getElementById("vThumbFile").files[0], 540, 304, 0.7);
+                  
+                  const v = {
+                      id: "f_" + Date.now(), ts: Date.now(), ownerUid: uid, title: title,
+                      ch: myCh.name, ava: myCh.ava, avaImg: myCh.avaImg || "", chBanner: myCh.bannerImg || "",
+                      thumbImg: thumbImg, cat: fmt === "film" ? "Мини-фильмы" : fmt === "short" ? "Shorts" : myCh.cat,
+                      type: fmt, dur: fmtSec(duration), views: 0, likes: 0,
+                      videoData: videoData, fileUrl: "", isLocalOnly: false,
+                      scenes: [{ h: "🎬", o: "📹", act: "walk", t: title, sec: duration }], comments: []
+                  };
+                  
+                  videos.unshift(v);
+                  await saveToCloud(v);
+                  
+                  document.getElementById("vTitle").value = "";
+                  document.getElementById("vFile").value = "";
+                  document.getElementById("vThumbFile").value = "";
+                  closeModals(); drawFeed();
+                  showToast("Видео успешно опубликовано!");
+              } catch (e) {
+                  console.error(e);
+                  alert("Ошибка при обработке видео. Убедитесь, что вы используете локальный сервер.");
+              } finally {
+                  const btn = document.getElementById("pubBtn");
+                  btn.disabled = false; btn.textContent = "Опубликовать для всех";
+              }
               resolve();
           };
           tempVideo.src = URL.createObjectURL(f);
       });
   } else {
+      // Script mode logic remains same
       const txt=document.getElementById("vText").value.trim();
       if(!txt)return alert("Напишите сценарий!");
       const scenes=buildScenes(txt,fmt);
@@ -1031,23 +1127,6 @@ async function pubVid(){
           alert("Ошибка сохранения в Firebase!");
       }finally{btn.disabled=false;btn.textContent="Опубликовать для всех";}
   }
-}
-
-async function processVideoUpload(file, title, fmt, duration) {
-    const btn=document.getElementById("pubBtn");btn.disabled=true;btn.textContent="Загрузка...";
-    try{
-        const thumbImg=await imgToUrl(document.getElementById("vThumbFile").files[0],540,304,0.7);
-        const videoData=await fileToDataUrl(file);
-        const v={id:"f_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmtSec(duration),views:0,likes:0,videoData,fileUrl:"",isLocalOnly:false,scenes:[{h:"🎬",o:"📹",act:"walk",t:title,sec:duration}],comments:[]};
-        videos.unshift(v);
-        await saveToCloud(v);
-        document.getElementById("vTitle").value="";document.getElementById("vFile").value="";document.getElementById("vThumbFile").value="";
-        closeModals();drawFeed();
-        showToast("Видео успешно опубликовано!");
-    }catch(e){
-        setStatus("❌ Ошибка загрузки",false);
-        alert("Ошибка загрузки видео! Возможно файл слишком большой для Firebase.");
-    }finally{btn.disabled=false;btn.textContent="Опубликовать для всех";}
 }
 
 function showToast(message) {
