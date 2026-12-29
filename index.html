@@ -5,96 +5,81 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>DanTube</title>
 <style>
-:root{
-  --bg:#0b0d12;--bg2:#151821;--bg3:#222736;--border:#2b3142;
-  --text:#f4f6fb;--muted:#9aa3b8;--accent:#ff0033;--chip:#f4f6fb;--chip-t:#0b0d12;
-}
-body.light{
-  --bg:#f4f6fa;--bg2:#ffffff;--bg3:#e6e9f0;--border:#d4d9e3;
-  --text:#11141c;--muted:#5b6478;--accent:#ff0033;--chip:#11141c;--chip-t:#ffffff;
-}
-*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Roboto,system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--text);padding-bottom:70px;transition:.2s}
-header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:10px 14px;backdrop-filter:blur(10px)}
-.logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
-.logo b{background:linear-gradient(135deg,#ff0033,#ff4d4d);color:#fff;padding:2px 8px;border-radius:7px;font-size:13px;box-shadow:0 2px 10px rgba(255,0,51,.4)}
-#q{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:20px;outline:none;font-size:14px}
-button{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:8px 13px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;transition:.15s}
-button:hover{filter:brightness(1.1)}
-.red{background:linear-gradient(135deg,#ff0033,#e6002e);border-color:#ff0033;color:#fff;box-shadow:0 2px 10px rgba(255,0,51,.3)}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--border)}
-.cats button.act{background:var(--chip);color:var(--chip-t)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:14px;max-width:1400px;margin:0 auto}
-.card{cursor:pointer;display:flex;flex-direction:column;gap:8px;position:relative;background:var(--bg2);padding:10px;border-radius:16px;border:1px solid var(--border);transition:.18s}
-.card:hover{transform:translateY(-3px);border-color:#ff003366}
-.thumb{aspect-ratio:16/9;background:radial-gradient(circle,#242c44,#101420);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;gap:14px;overflow:hidden}
+:root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
+body.light{--bg:#f4f6fa;--bg2:#fff;--bg3:#e6e9f0;--b:#d4d9e3;--t:#11141c;--m:#5b6478;--a:#ff0033;--c:#11141c;--ct:#fff}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:66px}
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px;padding:10px 14px}
+.logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.logo b{background:var(--a);color:#fff;padding:2px 8px;border-radius:7px;font-size:13px}
+#q{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--b);color:var(--t);padding:8px 14px;border-radius:20px;outline:none}
+button{background:var(--bg3);color:var(--t);border:1px solid var(--b);padding:8px 12px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.red{background:var(--a);border-color:var(--a);color:#fff}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--b)}
+.cats button.act{background:var(--c);color:var(--ct)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding:14px;max-width:1360px;margin:0 auto}
+.card{cursor:pointer;display:flex;flex-direction:column;gap:8px;position:relative;background:var(--bg2);padding:10px;border-radius:14px;border:1px solid var(--b)}
+.thumb{aspect-ratio:16/9;background:radial-gradient(circle,#242c44,#101420);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;gap:12px;overflow:hidden}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
-.dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.85);color:#fff;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700}
-.tag{position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800}
-.del-btn{position:absolute;top:8px;right:8px;background:rgba(15,15,15,.9);color:#ff5555;border:1px solid #ff5555;padding:3px 8px;border-radius:8px;font-size:11px;z-index:5}
+.dur{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.85);color:#fff;padding:2px 6px;border-radius:5px;font-size:11px;font-weight:700}
+.tag{position:absolute;top:6px;left:6px;background:var(--a);color:#fff;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800}
+.del-btn{position:absolute;top:6px;right:6px;background:rgba(15,15,15,.9);color:#ff5555;border:1px solid #ff5555;padding:2px 7px;border-radius:7px;font-size:11px;z-index:5}
 .meta{display:flex;gap:10px;align-items:flex-start}
-.ava{width:38px;height:38px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;border:1px solid var(--border);overflow:hidden}
+.ava{width:36px;height:36px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--b);overflow:hidden}
 .ava img{width:100%;height:100%;object-fit:cover}
-.title{font-weight:700;font-size:15px;line-height:1.3;margin-bottom:3px}
-.sub{font-size:12px;color:var(--muted)}
-.ch-wrap{grid-column:1/-1;background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
-.ch-banner{width:100%;height:150px;background:linear-gradient(120deg,#1e293b,#4c1d95,#be123c);object-fit:cover;display:block}
-.ch-head{padding:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-
-#watch{display:none;max-width:1300px;margin:0 auto;padding:14px}
-.watch-wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}
-@media(max-width:920px){.watch-wrap{grid-template-columns:1fr}}
-.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--border);user-select:none}
-.v-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.title{font-weight:700;font-size:15px;line-height:1.3;margin-bottom:2px}
+.sub{font-size:12px;color:var(--m)}
+.ch-wrap{grid-column:1/-1;background:var(--bg2);border:1px solid var(--b);border-radius:14px;overflow:hidden}
+.ch-banner{width:100%;height:140px;background:linear-gradient(120deg,#1e293b,#4c1d95,#be123c);object-fit:cover;display:block}
+.ch-head{padding:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+#watch{display:none;max-width:1280px;margin:0 auto;padding:14px}
+.watch-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+@media(max-width:900px){.watch-wrap{grid-template-columns:1fr}}
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--b);user-select:none}
 canvas,#realVid{width:100%;height:100%;display:block;object-fit:contain;background:#000;cursor:pointer}
-.yt-bar{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.95));padding:24px 12px 8px;display:flex;flex-direction:column;gap:6px;z-index:10}
+.yt-bar{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.95));padding:22px 10px 8px;display:flex;flex-direction:column;gap:6px;z-index:10}
 .yt-prog{width:100%;height:6px;background:rgba(255,255,255,.3);border-radius:3px;cursor:pointer}
-.yt-prog:hover{height:8px}
 .yt-prog-fill{height:100%;background:#ff0033;border-radius:3px;width:0%;pointer-events:none}
 .yt-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.yt-left,.yt-right{display:flex;align-items:center;gap:6px}
-.yt-btn{background:transparent;border:none;color:#fff;padding:4px 7px;font-size:14px;border-radius:6px}
-.yt-btn:hover{background:rgba(255,255,255,.18)}
+.yt-left,.yt-right{display:flex;align-items:center;gap:5px}
+.yt-btn{background:transparent;border:none;color:#fff;padding:4px 6px;font-size:14px}
 .yt-btn.on{border-bottom:2px solid #ff0033}
-.yt-time{color:#fff;font-size:12px;font-variant-numeric:tabular-nums}
-.vol-sl{width:76px;height:18px;accent-color:#ff0033;cursor:pointer;background:transparent;border:none;padding:0;touch-action:none}
-.gear-menu{display:none;position:absolute;right:10px;bottom:54px;background:rgba(16,18,26,.97);color:#fff;border:1px solid #3a4156;border-radius:12px;padding:10px;width:255px;z-index:20;font-size:13px}
-.gear-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2b3142;gap:6px}
-.gear-row:last-child{border-bottom:none}
-.gear-row select{background:#222736;color:#fff;border:1px solid #3a4156;padding:4px 6px;border-radius:6px;width:auto}
-
-.wtitle{font-size:19px;font-weight:800;margin:12px 0 10px}
-.chbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:14px}
-.chat{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px}
-.chatbox{max-height:220px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:8px;margin:8px 0}
-.rec-list{display:flex;flex-direction:column;gap:10px}
-.rec-item{display:flex;gap:10px;cursor:pointer;padding:8px;border-radius:12px;background:var(--bg2);border:1px solid var(--border)}
-.rec-thumb{width:140px;aspect-ratio:16/9;background:#141928;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;flex-shrink:0;overflow:hidden}
+.yt-time{color:#fff;font-size:12px}
+.vol-sl{width:70px;accent-color:#ff0033;cursor:pointer;background:transparent;border:none;padding:0}
+.gear-menu{display:none;position:absolute;right:10px;bottom:50px;background:rgba(16,18,26,.97);color:#fff;border:1px solid #3a4156;border-radius:10px;padding:10px;width:240px;z-index:20;font-size:13px}
+.gear-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #2b3142}
+.gear-row:last-child{border:none}
+.gear-row select{background:#222736;color:#fff;border:1px solid #3a4156;padding:3px 5px;border-radius:6px;width:auto}
+.wtitle{font-size:18px;font-weight:800;margin:10px 0}
+.chbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px;background:var(--bg2);border:1px solid var(--b);border-radius:12px}
+.chat{background:var(--bg2);border:1px solid var(--b);border-radius:12px;padding:12px;margin-top:12px}
+.chatbox{max-height:200px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.rec-list{display:flex;flex-direction:column;gap:8px}
+.rec-item{display:flex;gap:8px;cursor:pointer;padding:6px;border-radius:10px;background:var(--bg2);border:1px solid var(--b)}
+.rec-thumb{width:130px;aspect-ratio:16/9;background:#141928;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;flex-shrink:0;overflow:hidden}
 .rec-thumb img,.rec-thumb video{width:100%;height:100%;object-fit:cover}
-
-.shorts{display:none;max-width:410px;margin:12px auto;padding:0 12px}
-.sframe{aspect-ratio:9/16;max-height:74vh;width:100%;background:#111625;border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--border)}
+.shorts{display:none;max-width:400px;margin:12px auto;padding:0 12px}
+.sframe{aspect-ratio:9/16;max-height:72vh;width:100%;background:#111625;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--b)}
 .sframe video{width:100%;height:100%;object-fit:cover;background:#000}
-
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 4px;z-index:30}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:6px;z-index:30}
 .nav button{border:none;background:none;font-size:12px;padding:5px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;align-items:center;justify-content:center;padding:14px}
-.box{background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:450px;display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow-y:auto}
-input,select,textarea{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:10px;width:100%}
-.tabs{display:flex;gap:6px}
-.tabs button{flex:1}
-.tabs button.act{background:var(--accent);border-color:var(--accent);color:#fff}
-.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted);background:var(--bg2);border-radius:16px;border:1px dashed var(--border)}
-.lbl{font-size:12px;color:var(--muted);margin-bottom:-6px}
+.box{background:var(--bg2);color:var(--t);border:1px solid var(--b);border-radius:14px;padding:14px;width:100%;max-width:430px;display:flex;flex-direction:column;gap:8px;max-height:90vh;overflow-y:auto}
+input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(--t);padding:9px;border-radius:8px;width:100%}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.act{background:var(--a);border-color:var(--a);color:#fff}
+.empty{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--m);background:var(--bg2);border-radius:14px;border:1px dashed var(--b)}
+.lbl{font-size:11px;color:var(--m);margin-bottom:-4px}
+#status{font-size:11px;color:#4ade80;padding:2px 8px;background:#14532d55;border-radius:10px}
 </style>
 </head>
 <body>
 <header>
   <div class="logo" onclick="home()"><b>▶</b>DanTube</div>
-  <input id="q" placeholder="Поиск видео и каналов..." oninput="drawFeed()">
-  <button onclick="toggleTheme()" id="themeBtn">☀️ Светлый</button>
+  <input id="q" placeholder="Поиск видео и каналов..." oninput="onSearch()" onkeyup="onSearch()">
+  <span id="status">☁️</span>
+  <button onclick="toggleTheme()" id="themeBtn">☀️</button>
   <button onclick="syncCloud()" title="Обновить">🔄</button>
-  <button class="red" onclick="openMyCh()">👤 Мой канал</button>
+  <button class="red" onclick="openMyCh()">👤 Канал</button>
 </header>
 
 <div class="cats" id="cats"></div>
@@ -104,36 +89,12 @@ input,select,textarea{background:var(--bg);border:1px solid var(--border);color:
   <div class="watch-wrap">
     <div>
       <div class="player" id="stBox">
-        <div class="v-wrap" id="vWrap">
-          <canvas id="cv" width="1280" height="720" onclick="togglePause()"></canvas>
-          <video id="realVid" playsinline onclick="togglePause()" style="display:none"></video>
-        </div>
+        <canvas id="cv" width="1280" height="720" onclick="togglePause()"></canvas>
+        <video id="realVid" playsinline onclick="togglePause()" style="display:none"></video>
         <div class="gear-menu" id="gearMenu" onclick="event.stopPropagation()">
-          <div class="gear-row"><span>Скорость</span>
-            <select id="selSpeed" onchange="setSpeed(this.value)">
-              <option value="0.5">0.5X</option>
-              <option value="1" selected>1X (Обычная)</option>
-              <option value="1.5">1.5X</option>
-              <option value="2">2X</option>
-              <option value="2.5">2.5X</option>
-            </select>
-          </div>
-          <div class="gear-row"><span>Дорожка</span>
-            <select id="selLang" onchange="setLang(this.value)">
-              <option value="ru-RU" selected>Русский</option>
-              <option value="en-US">English (перевод)</option>
-            </select>
-          </div>
-          <div class="gear-row"><span>Качество</span>
-            <select id="selQual" onchange="setQual(this.value)">
-              <option value="2160p">2160p 4K</option>
-              <option value="1440p">1440p 2K</option>
-              <option value="1080p" selected>1080p HD</option>
-              <option value="720p">720p</option>
-              <option value="480p">480p</option>
-              <option value="240p">240p</option>
-            </select>
-          </div>
+          <div class="gear-row"><span>Скорость</span><select id="selSpeed" onchange="setSpeed(this.value)"><option value="0.5">0.5X</option><option value="1" selected>1X</option><option value="1.5">1.5X</option><option value="2">2X</option><option value="2.5">2.5X</option></select></div>
+          <div class="gear-row"><span>Дорожка</span><select id="selLang" onchange="setLang(this.value)"><option value="ru-RU" selected>Русский</option><option value="en-US">English</option></select></div>
+          <div class="gear-row"><span>Качество</span><select id="selQual" onchange="setQual(this.value)"><option value="2160p">2160p 4K</option><option value="1440p">1440p 2K</option><option value="1080p" selected>1080p HD</option><option value="720p">720p</option><option value="480p">480p</option><option value="240p">240p</option></select></div>
         </div>
         <div class="yt-bar" onclick="event.stopPropagation()">
           <div class="yt-prog" id="progBar" onpointerdown="seekVid(event)"><div class="yt-prog-fill" id="pFill"></div></div>
@@ -142,7 +103,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--border);color:
               <button class="yt-btn" onclick="togglePause()" id="pBtn">⏸</button>
               <button class="yt-btn" onclick="replay()">🔄</button>
               <button class="yt-btn" onclick="toggleMute()" id="mBtn">🔊</button>
-              <input type="range" class="vol-sl" id="volSl" min="0" max="1" step="0.01" value="1" oninput="setVol(this.value)" onchange="setVol(this.value)">
+              <input type="range" class="vol-sl" id="volSl" min="0" max="1" step="0.01" value="1" oninput="setVol(this.value)">
               <span class="yt-time" id="tLabel">0:00 / 0:00</span>
             </div>
             <div class="yt-right">
@@ -153,44 +114,35 @@ input,select,textarea{background:var(--bg);border:1px solid var(--border);color:
           </div>
         </div>
       </div>
-
       <div class="wtitle" id="wt"></div>
       <div class="chbar">
         <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="openAuthor(cur.ch)">
           <div class="ava" id="wa"></div>
           <div><b id="wc"></b><div class="sub" id="ws"></div></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <button onclick="likeCur()" id="lBtn">👍 0</button>
           <button class="red" id="subBtn" onclick="toggleSub()">Подписаться</button>
-          <button id="delWatchBtn" style="display:none;color:#ff5555;border-color:#ff5555" onclick="deleteVideo(cur.id)">🗑️ Удалить</button>
+          <button id="delWatchBtn" style="display:none;color:#ff5555;border-color:#ff5555" onclick="deleteVideo(cur.id)">🗑️</button>
           <button onclick="home()">← Назад</button>
         </div>
       </div>
-
       <div class="chat">
         <b>Комментарии (<span id="cCount">0</span>)</b>
         <div class="chatbox" id="cbox"></div>
-        <div style="display:flex;gap:6px"><input id="cin" placeholder="Написать комментарий..."><button class="red" onclick="sendMsg()">➤</button></div>
+        <div style="display:flex;gap:6px"><input id="cin" placeholder="Комментарий..."><button class="red" onclick="sendMsg()">➤</button></div>
       </div>
     </div>
-
-    <div>
-      <b style="display:block;margin-bottom:10px">Рекомендации (Видео и Shorts)</b>
-      <div class="rec-list" id="recList"></div>
-    </div>
+    <div><b style="display:block;margin-bottom:8px">Рекомендации (Видео и Shorts)</b><div class="rec-list" id="recList"></div></div>
   </div>
 </div>
 
 <div class="shorts" id="shorts">
-  <div class="sframe">
-    <canvas id="scv" width="720" height="1280" onclick="togglePause()"></canvas>
-    <video id="sRealVid" playsinline loop onclick="togglePause()" style="display:none"></video>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">
-    <button onclick="togglePause()" id="spBtn">⏸ Пауза</button>
-    <button onclick="stepShort(-1)">⬆ Назад</button>
-    <button onclick="stepShort(1)">⬇ Дальше</button>
+  <div class="sframe"><canvas id="scv" width="720" height="1280" onclick="togglePause()"></canvas><video id="sRealVid" playsinline loop onclick="togglePause()" style="display:none"></video></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">
+    <button onclick="togglePause()" id="spBtn">⏸</button>
+    <button onclick="stepShort(-1)">⬆</button>
+    <button onclick="stepShort(1)">⬇</button>
     <button onclick="likeCur()" id="slBtn">👍 0</button>
     <button id="delShortBtn" style="display:none;color:#ff5555;border-color:#ff5555" onclick="deleteVideo(cur.id)">🗑️</button>
     <button onclick="home()">✕</button>
@@ -202,44 +154,24 @@ input,select,textarea{background:var(--bg);border:1px solid var(--border);color:
   <h3>Настройка канала</h3>
   <div class="lbl">Смайлик-аватарка</div>
   <select id="chAva"><option>😎</option><option>🦊</option><option>🤖</option><option>🐱</option><option>🎮</option><option>⛄</option><option>👑</option><option>🔥</option></select>
-  <div class="lbl">Или фото аватарки с ПК (необязательно)</div>
-  <input type="file" id="chAvaFile" accept="image/*">
-  <div class="lbl">Баннер канала с ПК (необязательно)</div>
-  <input type="file" id="chBannerFile" accept="image/*">
-  <div class="lbl">Имя канала</div>
-  <input id="chName" placeholder="Введите имя канала">
-  <div class="lbl">Тема канала</div>
-  <select id="chCat"><option>Игры</option><option>Влоги</option><option>Истории</option><option>Мини-фильмы</option><option>Мемы</option><option>Музыка</option></select>
-  <div class="lbl">Описание</div>
-  <textarea id="chDesc" placeholder="О чём ваш канал?"></textarea>
+  <div class="lbl">Фото аватарки с ПК (необязательно)</div><input type="file" id="chAvaFile" accept="image/*">
+  <div class="lbl">Баннер канала с ПК (необязательно)</div><input type="file" id="chBannerFile" accept="image/*">
+  <div class="lbl">Имя канала</div><input id="chName" placeholder="Введите имя канала">
+  <div class="lbl">Тема</div><select id="chCat"><option>Игры</option><option>Влоги</option><option>Истории</option><option>Мини-фильмы</option><option>Мемы</option><option>Музыка</option></select>
+  <div class="lbl">Описание</div><textarea id="chDesc" placeholder="О чём канал?"></textarea>
   <button class="red" onclick="saveCh()">Сохранить канал</button>
   <button onclick="closeModals()">Отмена</button>
 </div></div>
 
 <div class="modal" id="mVid"><div class="box">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <h3 id="myChHeader">Мой канал</h3>
-    <button onclick="editCh()">✏️ Канал</button>
-  </div>
-  <div class="tabs">
-    <button id="tabScript" class="act" onclick="switchPubMode('script')">🎭 По сценарию (эмодзи)</button>
-    <button id="tabFile" onclick="switchPubMode('file')">📁 Видео с ПК / телефона</button>
-  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="myChHeader">Мой канал</h3><button onclick="editCh()">✏️ Канал</button></div>
+  <div class="tabs"><button id="tabScript" class="act" onclick="switchPubMode('script')">🎭 По сценарию</button><button id="tabFile" onclick="switchPubMode('file')">📁 Видео с ПК (до 6 МБ)</button></div>
   <input id="vTitle" placeholder="Название видео или Shorts">
-  <select id="vFmt">
-    <option value="vid">Обычное видео</option>
-    <option value="film">Мини-фильм</option>
-    <option value="short">DanShorts (вертикальное)</option>
-  </select>
-  <div class="lbl">Обложка для видео с ПК (необязательно)</div>
-  <input type="file" id="vThumbFile" accept="image/*">
-  <div id="boxScript">
-    <textarea id="vText" rows="5" placeholder="Напишите сценарий. Например:&#10;Мальчик идёт в школу.&#10;На улице пошёл снег.&#10;Кот прыгнул на машину."></textarea>
-  </div>
-  <div id="boxFile" style="display:none">
-    <input type="file" id="vFile" accept="video/*">
-  </div>
-  <button class="red" onclick="pubVid()">Опубликовать</button>
+  <select id="vFmt"><option value="vid">Обычное видео</option><option value="film">Мини-фильм</option><option value="short">DanShorts</option></select>
+  <div class="lbl">Обложка с ПК (необязательно)</div><input type="file" id="vThumbFile" accept="image/*">
+  <div id="boxScript"><textarea id="vText" rows="4" placeholder="Мальчик идёт в школу. На улице пошёл снег."></textarea></div>
+  <div id="boxFile" style="display:none"><input type="file" id="vFile" accept="video/*"><div class="lbl" style="margin-top:4px">Файлы до 6 МБ сохраняются в облаке для всех друзей!</div></div>
+  <button class="red" id="pubBtn" onclick="pubVid()">Опубликовать для всех</button>
   <button onclick="closeModals()">Закрыть</button>
 </div></div>
 
@@ -256,290 +188,179 @@ const CATS=["Все","Игры","Влоги","Истории","Мини-филь
 let videos=[],channelsMap={},cur=null,cat="Все",authorFilter="",paused=false,sIdx=0,timer=null,pubMode="script";
 let virtTime=0,lastFrame=0,spokenIdx=-1,speechGen=0,rate=1,vol=1,muted=false,showSubs=true,audioLang="ru-RU",qual="1080p",enCache={};
 
-let uid=localStorage.getItem("dt_uid");
-if(!uid){uid="acc_"+Math.random().toString(36).slice(2)+Date.now();localStorage.setItem("dt_uid",uid);}
+let uid=localStorage.getItem("dt_uid")||("acc_"+Math.random().toString(36).slice(2)+Date.now());
+localStorage.setItem("dt_uid",uid);
 let myCh=JSON.parse(localStorage.getItem("dt_ch")||"null");
 let subs=new Set(JSON.parse(localStorage.getItem("dt_sub")||"[]"));
 let likedIds=new Set(JSON.parse(localStorage.getItem("dt_liked")||"[]"));
 let viewedIds=new Set(JSON.parse(localStorage.getItem("dt_viewed")||"[]"));
 const R=a=>a[Math.floor(Math.random()*a.length)];
 
-const HERO_DICT=[
-  [["мальчик","парень","школьник","ребёнок","сын","друг","человек","он"],"👦"],
-  [["девочка","девушка","подруга","она","мама","женщина"],"👧"],
-  [["кот","кошка","котёнок","котик"],"🐱"],
-  [["собака","пёс","щенок"],"🐶"],
-  [["снеговик"],"⛄"],
-  [["робот","киборг"],"🤖"],
-  [["полицейский","коп","охранник"],"👮"],
-  [["врач","доктор"],"🧑‍⚕️"],
-  [["космонавт","астронавт"],"🧑‍🚀"],
-  [["клоун","тролль","шутник"],"🤡"],
-  [["призрак","привидение","монстр"],"👻"],
-  [["геймер","игрок","стример"],"🧑"],
-  [["бегун","спортсмен","паркур"],"🏃"]
-];
-const OBJ_DICT=[
-  [["школ","урок","класс","учеб"],"🏫"],
-  [["дом","квартир","комнат","крыш"],"🏠"],
-  [["магазин","супермаркет","покуп","касс"],"🏪"],
-  [["кино","кинотеатр","фильм","попкорн"],"🎬"],
-  [["больниц","аптек"],"🏥"],
-  [["замок","башн","крепост","дворец"],"🏰"],
-  [["здан","офис","небоскрёб","город","улиц"],"🏢"],
-  [["машин","авто","тачк","такси","автобус"],"🚗"],
-  [["поезд","метро","электричк"],"🚆"],
-  [["самолёт","аэропорт","небо"],"✈️"],
-  [["ракет","космос","лун","планет"],"🚀"],
-  [["лес","дерев","парк","природ"],"🌲"],
-  [["гор","скал","вулкан","лав"],"🌋"],
-  [["мор","океан","пляж","вод","рек","бассейн"],"🌊"],
-  [["снег","зима","лёд","мороз","сугроб"],"❄️"],
-  [["дожд","гроз","туч","молн"],"⛈️"],
-  [["солн","жар","лет"],"☀️"],
-  [["еда","пицц","бургер","кафе","ресторан","кухн","холодильник"],"🍕"],
-  [["торт","морожен","конфет","слад"],"🍦"],
-  [["компьютер","игр","роблокс","майнкрафт","телефон"],"🎮"],
-  [["книг","библиотек","тетрад"],"📚"],
-  [["деньг","банк","золот","алмаз","сокровищ","сундук"],"💎"],
-  [["двер","портал","вход"],"🚪"],
-  [["мяч","футбол","стадион"],"⚽"],
-  [["музык","гитар","концерт","песн"],"🎸"]
-];
+const HD=[[["мальчик","парень","школьник","ребёнок","друг","человек","он"],"👦"],[["девочка","девушка","подруга","она","мама"],"👧"],[["кот","кошка","котик"],"🐱"],[["собака","пёс"],"🐶"],[["снеговик"],"⛄"],[["робот"],"🤖"],[["полицейский","коп"],"👮"],[["космонавт"],"🧑‍🚀"],[["клоун","тролль"],"🤡"],[["призрак","монстр"],"👻"],[["бегун","паркур"],"🏃"]];
+const OD=[[["школ","урок","класс"],"🏫"],[["дом","квартир","комнат"],"🏠"],[["магазин","супермаркет"],"🏪"],[["кино","кинотеатр","фильм"],"🎬"],[["замок","башн","дворец"],"🏰"],[["здан","офис","город","улиц"],"🏢"],[["машин","авто","тачк","автобус"],"🚗"],[["поезд","метро"],"🚆"],[["самолёт","небо"],"✈️"],[["ракет","космос","лун"],"🚀"],[["лес","дерев","парк"],"🌲"],[["гор","вулкан","лав"],"🌋"],[["мор","океан","вод","рек"],"🌊"],[["снег","зима","лёд","сугроб"],"❄️"],[["дожд","гроз","молн"],"⛈️"],[["солн","жар"],"☀️"],[["еда","пицц","бургер","кафе","холодильник"],"🍕"],[["компьютер","игр","роблокс","майнкрафт"],"🎮"],[["книг","библиотек"],"📚"],[["деньг","золот","алмаз","сундук"],"💎"],[["двер","портал"],"🚪"],[["мяч","футбол"],"⚽"],[["музык","гитар","песн"],"🎸"]];
 
-function analyzeSentence(s){
-  const low=s.toLowerCase();
-  let h="🧑",o="🏢",act="walk";
-  for(const [keys,em] of HERO_DICT)if(keys.some(k=>low.includes(k))){h=em;break;}
-  for(const [keys,em] of OBJ_DICT)if(keys.some(k=>low.includes(k))){o=em;break;}
-  if(low.includes("прыг")||low.includes("беж")||low.includes("летит")||low.includes("взлет")||low.includes("убег"))act="jump";
-  else if(low.includes("заход")||low.includes("зашёл")||low.includes("вошёл")||low.includes("вход")||low.includes("откры"))act="enter";
-  const words=s.split(/\s+/).filter(Boolean).length;
-  const sec=Math.max(3.5,words*0.65+1.2);
-  return {h,o,act,t:s,sec};
+function analyze(s){
+  const l=s.toLowerCase();let h="🧑",o="🏢",act="walk";
+  for(const [k,e] of HD)if(k.some(x=>l.includes(x))){h=e;break;}
+  for(const [k,e] of OD)if(k.some(x=>l.includes(x))){o=e;break;}
+  if(l.includes("прыг")||l.includes("беж")||l.includes("летит")||l.includes("убег"))act="jump";
+  else if(l.includes("заход")||l.includes("зашёл")||l.includes("вошёл")||l.includes("откры"))act="enter";
+  return {h,o,act,t:s,sec:Math.max(3.5,s.split(/\s+/).filter(Boolean).length*0.65+1.2)};
 }
-
 function buildScenes(txt,fmt){
   const parts=txt.split(/[.!?\n]+/).map(s=>s.trim()).filter(Boolean);
-  const sc=(parts.length?parts:[txt]).map(analyzeSentence);
-  let sum=sc.reduce((a,b)=>a+b.sec,0);
-  const minT=fmt==="short"?20:30;
-  if(sum<minT){
-    const m=minT/sum;
-    sc.forEach(x=>x.sec=+(x.sec*m).toFixed(2));
-  }
+  const sc=(parts.length?parts:[txt]).map(analyze);
+  const sum=sc.reduce((a,b)=>a+b.sec,0),minT=fmt==="short"?20:30;
+  if(sum<minT)sc.forEach(x=>x.sec=+(x.sec*(minT/sum)).toFixed(2));
   return sc;
 }
+function getTimeline(v){let a=0;return(v.scenes||[{h:"🎬",o:"📹",act:"walk",t:v.title,sec:5}]).map(s=>{const d=s.sec||4,seg={...s,start:a,end:a+d,dur:d};a+=d;return seg;});}
+function fmtSec(s){s=Math.max(0,Math.floor(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;}
 
-function getTimeline(v){
-  let acc=0;
-  return v.scenes.map(s=>{
-    const dur=s.sec||Math.max(3.5,s.t.length*0.08);
-    const seg={...s,start:acc,end:acc+dur,dur};
-    acc+=dur;
-    return seg;
-  });
-}
-
-function fmtSec(sec){
-  sec=Math.max(0,Math.floor(sec));
-  return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
-}
-
-function imgToDataURL(file,maxW,maxH,q=0.72){
+function imgToUrl(file,mw,mh,q=0.7){
   return new Promise(res=>{
-    if(!file){res("");return;}
+    if(!file)return res("");
     const fr=new FileReader();
-    fr.onload=e=>{
-      const im=new Image();
-      im.onload=()=>{
-        const r=Math.min(maxW/im.width,maxH/im.height,1);
-        const c=document.createElement("canvas");
-        c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
-        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-        res(c.toDataURL("image/jpeg",q));
-      };
-      im.onerror=()=>res("");
-      im.src=e.target.result;
-    };
-    fr.onerror=()=>res("");
-    fr.readAsDataURL(file);
+    fr.onload=e=>{const im=new Image();im.onload=()=>{const r=Math.min(mw/im.width,mh/im.height,1),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",q));};im.onerror=()=>res("");im.src=e.target.result;};
+    fr.onerror=()=>res("");fr.readAsDataURL(file);
   });
 }
-
-function renderAva(ava,avaImg){
-  return avaImg?`<img src="${avaImg}" alt="">`:(ava||"😎");
-}
-
-function stopAllSpeech(){
-  speechGen++;
-  if("speechSynthesis"in window)speechSynthesis.cancel();
-}
+function fileToDataUrl(file){return new Promise(res=>{const fr=new FileReader();fr.onload=e=>res(e.target.result);fr.onerror=()=>res("");fr.readAsDataURL(file);});}
+function renderAva(a,img){return img?`<img src="${img}">`:(a||"😎");}
+function stopSpeech(){speechGen++;if("speechSynthesis"in window)speechSynthesis.cancel();}
+function setStatus(txt,ok=true){const el=document.getElementById("status");el.textContent=txt;el.style.color=ok?"#4ade80":"#f87171";}
 
 function toggleTheme(){
   document.body.classList.toggle("light");
   const isL=document.body.classList.contains("light");
   localStorage.setItem("dt_theme",isL?"light":"dark");
-  document.getElementById("themeBtn").textContent=isL?"🌙 Тёмный":"☀️ Светлый";
+  document.getElementById("themeBtn").textContent=isL?"🌙":"☀️";
 }
 
 async function init(){
-  if(localStorage.getItem("dt_theme")==="light"){
-    document.body.classList.add("light");
-    document.getElementById("themeBtn").textContent="🌙 Тёмный";
-  }
-  renderCats();
+  if(localStorage.getItem("dt_theme")==="light"){document.body.classList.add("light");document.getElementById("themeBtn").textContent="🌙";}
+  const cached=JSON.parse(localStorage.getItem("dt_vids_cache")||"[]");
+  if(cached.length)videos=cached;
+  renderCats();drawFeed();
   await syncCloud();
 }
 
 async function syncCloud(){
+  setStatus("⏳");
   try{
     const [vRes,cRes]=await Promise.all([
-      fetch(DB+"/user_vids.json").then(x=>x.json()).catch(()=>null),
-      fetch(DB+"/channels.json").then(x=>x.json()).catch(()=>null)
+      fetch(`${DB}/user_vids.json?t=${Date.now()}`).then(r=>r.json()),
+      fetch(`${DB}/channels.json?t=${Date.now()}`).then(r=>r.json()).catch(()=>null)
     ]);
-    if(cRes){
-      channelsMap=cRes;
-      if(cRes[uid]){myCh=cRes[uid];localStorage.setItem("dt_ch",JSON.stringify(myCh));}
-    }
+    if(cRes){channelsMap=cRes;if(cRes[uid]){myCh=cRes[uid];localStorage.setItem("dt_ch",JSON.stringify(myCh));}}
     const cloudList=vRes?Object.values(vRes).filter(v=>v&&v.id):[];
-    const localFiles=videos.filter(v=>v.isLocalFile);
-    videos=[...localFiles,...cloudList.sort((a,b)=>(b.ts||0)-(a.ts||0))];
-  }catch(e){}
+    const localOnly=videos.filter(v=>v.isLocalOnly);
+    videos=[...localOnly,...cloudList.sort((a,b)=>(b.ts||0)-(a.ts||0))];
+    try{localStorage.setItem("dt_vids_cache",JSON.stringify(cloudList.slice(0,25)));}catch(e){}
+    setStatus(`☁️ ${videos.length}`);
+  }catch(e){setStatus("⚠️ Офлайн",false);}
   drawFeed();
 }
 
-function getChInfo(chName,ownerUid,fallback){
-  if(myCh && (ownerUid===uid || chName===myCh.name))return myCh;
-  if(ownerUid && channelsMap[ownerUid])return channelsMap[ownerUid];
-  const byName=Object.values(channelsMap).find(c=>c&&c.name===chName);
-  return byName||fallback||{name:chName,ava:"👤",avaImg:"",bannerImg:"",desc:""};
+function getChInfo(chName,ownerUid,fb){
+  if(myCh&&(ownerUid===uid||chName===myCh.name))return myCh;
+  if(ownerUid&&channelsMap[ownerUid])return channelsMap[ownerUid];
+  return Object.values(channelsMap).find(c=>c&&c.name===chName)||fb||{name:chName,ava:"👤"};
 }
 
-function renderCats(){
-  document.getElementById("cats").innerHTML=CATS.map(c=>`<button class="${c===cat?'act':''}" onclick="setMode('${c}')">${c}</button>`).join("");
-}
+function renderCats(){document.getElementById("cats").innerHTML=CATS.map(c=>`<button class="${c===cat?'act':''}" onclick="setMode('${c}')">${c}</button>`).join("");}
 function setMode(c){cat=c;authorFilter="";home(true);renderCats();drawFeed();}
-function openMyChPage(){if(!myCh){openMyCh();return;}authorFilter=myCh.name;home(true);drawFeed();}
-function isOwner(v){return v && ((v.ownerUid && v.ownerUid===uid)||(myCh && v.ch===myCh.name && !v.ownerUid));}
+function openMyChPage(){if(!myCh)return openMyCh();authorFilter=myCh.name;home(true);drawFeed();}
+function isOwner(v){return v&&((v.ownerUid&&v.ownerUid===uid)||(myCh&&v.ch===myCh.name&&!v.ownerUid));}
+
+function onSearch(){
+  if(document.getElementById("watch").style.display==="block"||document.getElementById("shorts").style.display==="block")home(true);
+  drawFeed();
+}
 
 function drawFeed(){
-  const q=document.getElementById("q").value.toLowerCase();
-  const isMyPage=myCh && authorFilter===myCh.name;
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const isMyPage=myCh&&authorFilter===myCh.name;
   const list=videos.filter(v=>{
     const chObj=getChInfo(v.ch,v.ownerUid,v);
-    if(cat==="subs")return subs.has(chObj.name) && (!myCh || chObj.name!==myCh.name);
-    const matchCat=cat==="Все"||v.cat===cat||(v.type==="short"&&cat==="Shorts");
-    const matchAuth=!authorFilter||chObj.name===authorFilter;
-    const matchQ=v.title.toLowerCase().includes(q)||chObj.name.toLowerCase().includes(q);
-    return matchCat && matchAuth && matchQ;
+    if(q)return (v.title||"").toLowerCase().includes(q)||(chObj.name||"").toLowerCase().includes(q)||(v.cat||"").toLowerCase().includes(q);
+    if(cat==="subs")return subs.has(chObj.name)&&(!myCh||chObj.name!==myCh.name);
+    const mCat=cat==="Все"||v.cat===cat||(v.type==="short"&&cat==="Shorts");
+    const mAuth=!authorFilter||chObj.name===authorFilter;
+    return mCat&&mAuth;
   });
 
   let banner="";
-  if(authorFilter){
-    const sample=videos.find(x=>getChInfo(x.ch,x.ownerUid,x).name===authorFilter);
-    const chObj=isMyPage?myCh:getChInfo(authorFilter,sample&&sample.ownerUid,sample);
-    banner=`<div class="ch-wrap">
-      ${chObj.bannerImg?`<img class="ch-banner" src="${chObj.bannerImg}" alt="">`:`<div class="ch-banner"></div>`}
-      <div class="ch-head">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div class="ava" style="width:54px;height:54px;font-size:26px">${renderAva(chObj.ava,chObj.avaImg)}</div>
-          <div><b style="font-size:19px">${chObj.name}</b>
-          <div class="sub">${chObj.desc||"Канал на DanTube"}</div></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${isMyPage?`<button class="red" onclick="openMyCh()">+ Добавить видео</button><button onclick="editCh()">✏️ Изменить канал</button>`
-          :`<button class="red" onclick="toggleSubByName('${chObj.name}')">${subs.has(chObj.name)?"Вы подписаны ✓":"Подписаться"}</button>`}
-          <button onclick="setMode('Все')">← На главную</button>
-        </div>
-      </div>
-    </div>`;
+  if(authorFilter&&!q){
+    const s=videos.find(x=>getChInfo(x.ch,x.ownerUid,x).name===authorFilter);
+    const chObj=isMyPage?myCh:getChInfo(authorFilter,s&&s.ownerUid,s);
+    banner=`<div class="ch-wrap">${chObj.bannerImg?`<img class="ch-banner" src="${chObj.bannerImg}">`:`<div class="ch-banner"></div>`}<div class="ch-head"><div style="display:flex;align-items:center;gap:10px"><div class="ava" style="width:50px;height:50px;font-size:24px">${renderAva(chObj.ava,chObj.avaImg)}</div><div><b style="font-size:18px">${chObj.name}</b><div class="sub">${chObj.desc||"Канал на DanTube"}</div></div></div><div style="display:flex;gap:8px">${isMyPage?`<button class="red" onclick="openMyCh()">+ Добавить видео</button><button onclick="editCh()">✏️</button>`:`<button class="red" onclick="toggleSubByName('${chObj.name}')">${subs.has(chObj.name)?"Вы подписаны ✓":"Подписаться"}</button>`}<button onclick="setMode('Все')">← Главная</button></div></div></div>`;
   }
 
   if(!list.length){
-    document.getElementById("feed").innerHTML=banner+`<div class="empty"><h3>${isMyPage?"На вашем канале пока нет видео":"Здесь пока пусто"}</h3><p style="margin:8px 0 14px">${isMyPage?"Опубликуйте первое видео по сценарию или загрузите файл с ПК!":"Создайте свой канал и опубликуйте видео."}</p><button class="red" onclick="openMyCh()">+ Создать видео</button></div>`;
+    document.getElementById("feed").innerHTML=banner+`<div class="empty"><h3>${q?"Ничего не найдено по запросу «"+q+"»":"Здесь пока нет видео"}</h3><p style="margin:8px 0 12px">Создайте свой канал и опубликуйте видео!</p><button class="red" onclick="openMyCh()">+ Создать видео</button></div>`;
     return;
   }
 
   document.getElementById("feed").innerHTML=banner+list.map(v=>{
-    const chObj=getChInfo(v.ch,v.ownerUid,v);
-    let thumb=v.thumbImg?`<img src="${v.thumbImg}" alt="">`:v.isLocalFile?`<video src="${v.fileUrl}" muted preload="metadata"></video>`:`<span>${v.scenes[0].h}</span><span>${v.scenes[0].o}</span>`;
-    const delBtn=isOwner(v)?`<button class="del-btn" onclick="event.stopPropagation();deleteVideo('${v.id}')">🗑️ Удалить</button>`:"";
-    return `<div class="card" onclick="play('${v.id}')">
-      <div class="thumb">${v.type==="film"?'<span class="tag" style="background:#70f">🎬 ФИЛЬМ</span>':v.type==="short"?'<span class="tag">⚡ SHORTS</span>':''}${delBtn}${thumb}<span class="dur">${v.dur}</span></div>
-      <div class="meta"><div class="ava" onclick="event.stopPropagation();openAuthor('${chObj.name}')">${renderAva(chObj.ava,chObj.avaImg)}</div><div><div class="title">${v.title}</div><div class="sub">${chObj.name} • ${v.views||0} просм.</div></div></div>
-    </div>`;
+    const chObj=getChInfo(v.ch,v.ownerUid,v),src=v.videoData||v.fileUrl;
+    const th=v.thumbImg?`<img src="${v.thumbImg}">`:src?`<video src="${src}" muted preload="metadata"></video>`:`<span>${v.scenes[0].h}</span><span>${v.scenes[0].o}</span>`;
+    const del=isOwner(v)?`<button class="del-btn" onclick="event.stopPropagation();deleteVideo('${v.id}')">🗑️</button>`:"";
+    return `<div class="card" onclick="play('${v.id}')"><div class="thumb">${v.type==="film"?'<span class="tag" style="background:#70f">🎬 ФИЛЬМ</span>':v.type==="short"?'<span class="tag">⚡ SHORTS</span>':''}${del}${th}<span class="dur">${v.dur}</span></div><div class="meta"><div class="ava" onclick="event.stopPropagation();openAuthor('${chObj.name}')">${renderAva(chObj.ava,chObj.avaImg)}</div><div><div class="title">${v.title}</div><div class="sub">${chObj.name} • ${v.views||0} просм.</div></div></div></div>`;
   }).join("");
 }
 
 async function deleteVideo(id){
   const v=videos.find(x=>x.id===id);
-  if(!v||!isOwner(v))return;
-  if(!confirm(`Удалить «${v.title}»?`))return;
+  if(!v||!isOwner(v)||!confirm(`Удалить «${v.title}»?`))return;
   videos=videos.filter(x=>x.id!==id);
   if(cur&&cur.id===id)home(true);else drawFeed();
-  if(!v.isLocalFile)try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
+  if(!v.isLocalOnly)try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
 }
 
-async function getTranslatedText(txt){
+async function getTr(txt){
   if(audioLang==="ru-RU")return txt;
-  const key="en|"+txt;
-  if(enCache[key])return enCache[key];
-  try{
-    const data=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=en&dt=t&q=${encodeURIComponent(txt)}`).then(r=>r.json());
-    const tr=data[0].map(x=>x[0]).join("");
-    enCache[key]=tr;
-    return tr;
-  }catch(e){return txt;}
+  const k="en|"+txt;if(enCache[k])return enCache[k];
+  try{const d=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=en&dt=t&q=${encodeURIComponent(txt)}`).then(r=>r.json());return(enCache[k]=d[0].map(x=>x[0]).join(""));}catch(e){return txt;}
 }
 
 async function speak(txt,segDur){
-  stopAllSpeech();
-  const myGen=speechGen;
+  stopSpeech();const g=speechGen;
   if(!("speechSynthesis"in window)||muted||vol<=0)return;
-  const textToSpeak=await getTranslatedText(txt);
-  if(myGen!==speechGen||paused||!cur)return;
-
-  const u=new SpeechSynthesisUtterance(textToSpeak);
-  const langPrefix=audioLang.slice(0,2);
-  const vs=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith(langPrefix));
+  const t=await getTr(txt);
+  if(g!==speechGen||paused||!cur)return;
+  const u=new SpeechSynthesisUtterance(t);
+  const vs=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith(audioLang.slice(0,2)));
   if(vs.length)u.voice=R(vs);
   u.lang=audioLang;
-  const estNaturalSec=Math.max(1.5,textToSpeak.split(/\s+/).length*0.48);
-  const neededRate=Math.max(rate,(estNaturalSec/(segDur/rate))*1.05);
-  u.rate=Math.min(3.5,Math.max(0.5,neededRate));
+  const est=Math.max(1.5,t.split(/\s+/).length*0.48);
+  u.rate=Math.min(3.5,Math.max(0.5,Math.max(rate,(est/(segDur/rate))*1.05)));
   u.volume=Math.max(0,Math.min(1,vol));
   speechSynthesis.speak(u);
 }
 
 function drawSolid(ctx,em,x,y,sz,sc=1){
-  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
-  ctx.globalAlpha=1;
-  ctx.fillStyle="#242c42";
-  ctx.beginPath();ctx.arc(0,0,sz*0.65,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.globalAlpha=1;
+  ctx.fillStyle="#242c42";ctx.beginPath();ctx.arc(0,0,sz*0.65,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="rgba(255,255,255,0.34)";ctx.lineWidth=4;ctx.stroke();
   ctx.shadowColor="#000";ctx.shadowBlur=14;
   ctx.font=`${sz}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(em,0,4);
-  ctx.restore();
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(em,0,4);ctx.restore();
 }
 
-async function registerUniqueView(v){
+async function regView(v){
   if(viewedIds.has(v.id))return;
-  viewedIds.add(v.id);
-  localStorage.setItem("dt_viewed",JSON.stringify([...viewedIds]));
+  viewedIds.add(v.id);localStorage.setItem("dt_viewed",JSON.stringify([...viewedIds]));
   v.views=(v.views||0)+1;
-  if(!v.isLocalFile)try{await fetch(`${DB}/user_vids/${v.id}/views.json`,{method:"PUT",body:JSON.stringify(v.views)});}catch(e){}
+  if(!v.isLocalOnly)try{await fetch(`${DB}/user_vids/${v.id}/views.json`,{method:"PUT",body:JSON.stringify(v.views)});}catch(e){}
 }
 
 async function play(id){
-  stopAllSpeech();
-  cancelAnimationFrame(timer);
+  stopSpeech();cancelAnimationFrame(timer);
   cur=videos.find(x=>x.id===id);if(!cur)return;
-  if(cur.type==="short"){openShorts(id);return;}
-  await registerUniqueView(cur);
-  const chObj=getChInfo(cur.ch,cur.ownerUid,cur);
+  if(cur.type==="short")return openShorts(id);
+  await regView(cur);
+  const chObj=getChInfo(cur.ch,cur.ownerUid,cur),src=cur.videoData||cur.fileUrl;
   paused=false;spokenIdx=-1;virtTime=0;lastFrame=performance.now();
   document.getElementById("feed").style.display="none";
   document.getElementById("shorts").style.display="none";
@@ -549,267 +370,157 @@ async function play(id){
   document.getElementById("wc").textContent=chObj.name;
   document.getElementById("ws").textContent=`${cur.views||0} просмотров • ${cur.cat}`;
   document.getElementById("lBtn").textContent=`👍 ${cur.likes||0}`;
-  document.getElementById("lBtn").style.borderColor=likedIds.has(cur.id)?"#ff0033":"var(--border)";
+  document.getElementById("lBtn").style.borderColor=likedIds.has(cur.id)?"#ff0033":"var(--b)";
   document.getElementById("pBtn").textContent="⏸";
   document.getElementById("delWatchBtn").style.display=isOwner(cur)?"inline-block":"none";
   updateSubBtn();renderChat();renderRecs();
 
   const cv=document.getElementById("cv"),rv=document.getElementById("realVid");
-  if(cur.isLocalFile){
-    cv.style.display="none";rv.style.display="block";
-    rv.src=cur.fileUrl;rv.playbackRate=rate;rv.volume=muted?0:vol;
-    applyRealVideoEffects();
-    rv.play().catch(()=>{});
-    rv.ontimeupdate=()=>{
-      const tot=rv.duration||1;
-      document.getElementById("pFill").style.width=(rv.currentTime/tot*100)+"%";
-      document.getElementById("tLabel").textContent=`${fmtSec(rv.currentTime)} / ${fmtSec(tot)}`;
-    };
-  }else{
-    rv.pause();rv.src="";rv.style.display="none";cv.style.display="block";
-    startLoop("cv",false);
-  }
+  if(src){
+    cv.style.display="none";rv.style.display="block";rv.src=src;rv.playbackRate=rate;rv.volume=muted?0:vol;
+    applyRealFx();rv.play().catch(()=>{});
+    rv.ontimeupdate=()=>{const tot=rv.duration||1;document.getElementById("pFill").style.width=(rv.currentTime/tot*100)+"%";document.getElementById("tLabel").textContent=`${fmtSec(rv.currentTime)} / ${fmtSec(tot)}`;};
+  }else{rv.pause();rv.src="";rv.style.display="none";cv.style.display="block";startLoop("cv",false);}
 }
 
-function applyRealVideoEffects(){
+function applyRealFx(){
   const rv=document.getElementById("realVid");
-  const blurMap={"240p":"blur(2.4px) contrast(0.95)","480p":"blur(1.1px)","720p":"blur(0.3px)","1080p":"none","1440p":"contrast(1.04) saturate(1.06)","2160p":"contrast(1.08) saturate(1.1)"};
-  rv.style.filter=blurMap[qual]||"none";
-  if(rv.audioTracks && rv.audioTracks.length>1){
-    const target=audioLang.slice(0,2);
-    for(let i=0;i<rv.audioTracks.length;i++){
-      rv.audioTracks[i].enabled=(rv.audioTracks[i].language||"").toLowerCase().startsWith(target);
-    }
-  }
+  const m={"240p":"blur(2.4px)","480p":"blur(1px)","720p":"blur(0.3px)","1080p":"none","1440p":"contrast(1.05)","2160p":"contrast(1.1) saturate(1.08)"};
+  rv.style.filter=m[qual]||"none";
 }
 
 function renderRecs(){
   const recs=videos.filter(v=>v.id!==cur.id);
   document.getElementById("recList").innerHTML=recs.length?recs.map(v=>{
-    const chObj=getChInfo(v.ch,v.ownerUid,v);
-    let th=v.thumbImg?`<img src="${v.thumbImg}" alt="">`:v.isLocalFile?`<video src="${v.fileUrl}" muted preload="metadata"></video>`:`<span>${v.scenes[0].h}${v.scenes[0].o}</span>`;
-    return `<div class="rec-item" onclick="play('${v.id}')">
-      <div class="rec-thumb">${v.type==="short"?'<span class="tag">⚡</span>':''}${th}<span class="dur">${v.dur}</span></div>
-      <div><div class="title" style="font-size:13px">${v.title}</div><div class="sub">${chObj.name}</div><div class="sub">${v.views||0} просм.</div></div>
-    </div>`;
+    const chObj=getChInfo(v.ch,v.ownerUid,v),src=v.videoData||v.fileUrl;
+    const th=v.thumbImg?`<img src="${v.thumbImg}">`:src?`<video src="${src}" muted preload="metadata"></video>`:`<span>${v.scenes[0].h}${v.scenes[0].o}</span>`;
+    return `<div class="rec-item" onclick="play('${v.id}')"><div class="rec-thumb">${v.type==="short"?'<span class="tag">⚡</span>':''}${th}<span class="dur">${v.dur}</span></div><div><div class="title" style="font-size:13px">${v.title}</div><div class="sub">${chObj.name}</div><div class="sub">${v.views||0} просм.</div></div></div>`;
   }).join(""):`<div class="sub">Других видео пока нет</div>`;
 }
 
 function startLoop(cid,isShort){
   cancelAnimationFrame(timer);
-  const cv=document.getElementById(cid),ctx=cv.getContext("2d");
-  const tl=getTimeline(cur);
-  const totalSec=tl.length?tl[tl.length-1].end:10;
+  const cv=document.getElementById(cid),ctx=cv.getContext("2d"),tl=getTimeline(cur),tot=tl[tl.length-1].end;
   lastFrame=performance.now();
-
   function frame(now){
-    if(!cur||cur.isLocalFile)return;
-    const dt=Math.min(0.1,(now-lastFrame)/1000);
-    lastFrame=now;
-
+    if(!cur||(cur.videoData||cur.fileUrl))return;
+    const dt=Math.min(0.1,(now-lastFrame)/1000);lastFrame=now;
     if(!paused){
       virtTime+=dt*rate;
-      if(virtTime>=totalSec){
-        virtTime=totalSec;paused=true;stopAllSpeech();
-        document.getElementById("pBtn").textContent="▶";
-        document.getElementById("spBtn").textContent="▶ Старт";
-      }
+      if(virtTime>=tot){virtTime=tot;paused=true;stopSpeech();document.getElementById("pBtn").textContent="▶";document.getElementById("spBtn").textContent="▶";}
     }
-
-    let idx=tl.findIndex(s=>virtTime>=s.start && virtTime<s.end);
-    if(idx===-1)idx=tl.length-1;
+    let idx=tl.findIndex(s=>virtTime>=s.start&&virtTime<s.end);if(idx===-1)idx=tl.length-1;
     const seg=tl[idx];
-
-    if(!paused && idx!==spokenIdx && virtTime<totalSec){
-      spokenIdx=idx;
-      speak(seg.t,seg.dur);
-    }
+    if(!paused&&idx!==spokenIdx&&virtTime<tot){spokenIdx=idx;speak(seg.t,seg.dur);}
 
     const p=Math.max(0,Math.min(1,(virtTime-seg.start)/seg.dur));
-    const qScale=qual==="240p"?0.25:qual==="480p"?0.5:qual==="720p"?0.75:qual==="1440p"?1.35:qual==="2160p"?1.75:1.0;
-    const baseW=isShort?720:1280,baseH=isShort?1280:720;
-    const tw=Math.round(baseW*qScale),th=Math.round(baseH*qScale);
+    const qS=qual==="240p"?0.25:qual==="480p"?0.5:qual==="720p"?0.75:qual==="1440p"?1.35:qual==="2160p"?1.75:1;
+    const bW=isShort?720:1280,bH=isShort?1280:720,tw=Math.round(bW*qS),th=Math.round(bH*qS);
     if(cv.width!==tw||cv.height!==th){cv.width=tw;cv.height=th;}
 
-    ctx.save();ctx.scale(qScale,qScale);
-    ctx.fillStyle="#121829";ctx.fillRect(0,0,baseW,baseH);
-    const cx=baseW/2,cy=baseH*0.44;
-    const ox=isShort?cx:cx+240,oy=isShort?cy-145:cy;
-    let hx=isShort?cx:cx-260+p*430,hy=isShort?cy+165-p*250:cy,scale=1;
+    ctx.save();ctx.scale(qS,qS);ctx.fillStyle="#121829";ctx.fillRect(0,0,bW,bH);
+    const cx=bW/2,cy=bH*0.44,ox=isShort?cx:cx+240,oy=isShort?cy-145:cy;
+    let hx=isShort?cx:cx-260+p*430,hy=isShort?cy+165-p*250:cy,sc=1;
     if(seg.act==="jump")hy-=Math.abs(Math.sin(p*Math.PI*4))*85;
-    if(seg.act==="enter"&&p>0.65)scale=Math.max(0.45,1-(p-0.65)*1.4);
+    if(seg.act==="enter"&&p>0.65)sc=Math.max(0.45,1-(p-0.65)*1.4);
+    drawSolid(ctx,seg.o,ox,oy,isShort?175:195,1);drawSolid(ctx,seg.h,hx,hy,isShort?145:155,sc);
 
-    drawSolid(ctx,seg.o,ox,oy,isShort?175:195,1);
-    drawSolid(ctx,seg.h,hx,hy,isShort?145:155,scale);
-
-    ctx.fillStyle="rgba(255,255,255,0.55)";ctx.font="bold 18px system-ui";ctx.textAlign="right";
-    ctx.fillText(`${qual} • ${rate}X`,baseW-24,32);
-
+    ctx.fillStyle="rgba(255,255,255,0.55)";ctx.font="bold 18px system-ui";ctx.textAlign="right";ctx.fillText(`${qual} • ${rate}X`,bW-24,32);
     if(showSubs){
-      const subTxt=(audioLang!=="ru-RU"&&enCache["en|"+seg.t])?enCache["en|"+seg.t]:seg.t;
-      ctx.fillStyle="rgba(9,12,20,0.92)";ctx.fillRect(40,baseH-195,baseW-80,125);
-      ctx.strokeStyle="#2c354d";ctx.lineWidth=2;ctx.strokeRect(40,baseH-195,baseW-80,125);
-      ctx.fillStyle="#ffffff";ctx.font=`bold ${isShort?34:31}px system-ui`;ctx.textAlign="center";
-      wrapText(ctx,subTxt,cx,baseH-142,baseW-120,38);
+      const sub=(audioLang!=="ru-RU"&&enCache["en|"+seg.t])?enCache["en|"+seg.t]:seg.t;
+      ctx.fillStyle="rgba(9,12,20,0.92)";ctx.fillRect(40,bH-195,bW-80,125);
+      ctx.strokeStyle="#2c354d";ctx.lineWidth=2;ctx.strokeRect(40,bH-195,bW-80,125);
+      ctx.fillStyle="#fff";ctx.font=`bold ${isShort?34:31}px system-ui`;ctx.textAlign="center";
+      const ws=sub.split(" ");let l="",ls=[];for(let w of ws){if(ctx.measureText(l+w).width>bW-120){ls.push(l);l=w+" ";}else l+=w+" ";}ls.push(l);
+      ls.slice(0,3).forEach((line,i)=>ctx.fillText(line.trim(),cx,bH-142+i*38));
     }
     ctx.restore();
-
-    if(!isShort){
-      document.getElementById("pFill").style.width=(virtTime/totalSec*100)+"%";
-      document.getElementById("tLabel").textContent=`${fmtSec(virtTime)} / ${fmtSec(totalSec)}`;
-    }
+    if(!isShort){document.getElementById("pFill").style.width=(virtTime/tot*100)+"%";document.getElementById("tLabel").textContent=`${fmtSec(virtTime)} / ${fmtSec(tot)}`;}
     timer=requestAnimationFrame(frame);
   }
   timer=requestAnimationFrame(frame);
 }
 
-function wrapText(ctx,text,x,y,maxW,lh){
-  const words=text.split(" ");let line="",lines=[];
-  for(let w of words){if(ctx.measureText(line+w).width>maxW){lines.push(line);line=w+" ";}else line+=w+" ";}
-  lines.push(line);lines.slice(0,3).forEach((l,i)=>ctx.fillText(l.trim(),x,y+i*lh));
-}
-
 function togglePause(){
   const rv=document.getElementById("realVid"),srv=document.getElementById("sRealVid");
-  if(cur&&cur.isLocalFile){
-    const v=rv.style.display!=="none"?rv:srv;
-    v.paused?v.play():v.pause();
-    document.getElementById("pBtn").textContent=v.paused?"▶":"⏸";
-    document.getElementById("spBtn").textContent=v.paused?"▶ Старт":"⏸ Пауза";
-    return;
-  }
-  paused=!paused;lastFrame=performance.now();stopAllSpeech();
-  if(!paused)spokenIdx=-1;
-  document.getElementById("pBtn").textContent=paused?"▶":"⏸";
-  document.getElementById("spBtn").textContent=paused?"▶ Старт":"⏸ Пауза";
+  if(cur&&(cur.videoData||cur.fileUrl)){const v=rv.style.display!=="none"?rv:srv;v.paused?v.play():v.pause();document.getElementById("pBtn").textContent=v.paused?"▶":"⏸";document.getElementById("spBtn").textContent=v.paused?"▶":"⏸";return;}
+  paused=!paused;lastFrame=performance.now();stopSpeech();if(!paused)spokenIdx=-1;
+  document.getElementById("pBtn").textContent=paused?"▶":"⏸";document.getElementById("spBtn").textContent=paused?"▶":"⏸";
 }
-
 function replay(){
   if(!cur)return;
-  if(cur.isLocalFile){const rv=document.getElementById("realVid");rv.currentTime=0;rv.play();return;}
-  stopAllSpeech();virtTime=0;spokenIdx=-1;paused=false;lastFrame=performance.now();
-  document.getElementById("pBtn").textContent="⏸";
-  document.getElementById("spBtn").textContent="⏸ Пауза";
+  if(cur.videoData||cur.fileUrl){const rv=document.getElementById("realVid");rv.currentTime=0;rv.play();return;}
+  stopSpeech();virtTime=0;spokenIdx=-1;paused=false;lastFrame=performance.now();document.getElementById("pBtn").textContent="⏸";
 }
-
 function seekVid(e){
   if(!cur)return;
-  const rect=document.getElementById("progBar").getBoundingClientRect();
-  const ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
-  if(cur.isLocalFile){const rv=document.getElementById("realVid");if(rv.duration)rv.currentTime=rv.duration*ratio;return;}
-  const tl=getTimeline(cur),tot=tl.length?tl[tl.length-1].end:10;
-  virtTime=tot*ratio;spokenIdx=-1;stopAllSpeech();
+  const r=document.getElementById("progBar").getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  if(cur.videoData||cur.fileUrl){const rv=document.getElementById("realVid");if(rv.duration)rv.currentTime=rv.duration*ratio;return;}
+  const tl=getTimeline(cur);virtTime=tl[tl.length-1].end*ratio;spokenIdx=-1;stopSpeech();
 }
-
-function setSpeed(v){rate=parseFloat(v);const rv=document.getElementById("realVid");if(rv)rv.playbackRate=rate;if(cur&&!cur.isLocalFile&&!paused)spokenIdx=-1;}
-function setVol(v){vol=parseFloat(v);muted=vol<=0.001;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(cur&&!cur.isLocalFile&&!paused)spokenIdx=-1;}
-function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(muted)stopAllSpeech();else if(cur&&!cur.isLocalFile&&!paused)spokenIdx=-1;}
+function setSpeed(v){rate=parseFloat(v);const rv=document.getElementById("realVid");if(rv)rv.playbackRate=rate;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
+function setVol(v){vol=parseFloat(v);muted=vol<=0.001;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
+function toggleMute(){muted=!muted;document.getElementById("mBtn").textContent=muted?"🔇":"🔊";document.getElementById("volSl").value=muted?0:vol;const rv=document.getElementById("realVid");if(rv)rv.volume=muted?0:vol;if(muted)stopSpeech();else if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
 function toggleSubs(){showSubs=!showSubs;document.getElementById("ccBtn").classList.toggle("on",showSubs);}
 function toggleGear(){const g=document.getElementById("gearMenu");g.style.display=g.style.display==="block"?"none":"block";}
-function setLang(l){audioLang=l;if(cur&&cur.isLocalFile)applyRealVideoEffects();else if(cur&&!paused)spokenIdx=-1;}
-function setQual(q){qual=q;if(cur&&cur.isLocalFile)applyRealVideoEffects();}
-
-function fullScr(){
-  const el=document.getElementById("stBox"),fsEl=document.fullscreenElement||document.webkitFullscreenElement;
-  if(fsEl)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  else(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
-}
+function setLang(l){audioLang=l;if(cur&&!(cur.videoData||cur.fileUrl)&&!paused)spokenIdx=-1;}
+function setQual(q){qual=q;if(cur&&(cur.videoData||cur.fileUrl))applyRealFx();}
+function fullScr(){const el=document.getElementById("stBox"),fs=document.fullscreenElement||document.webkitFullscreenElement;if(fs)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}
 
 async function likeCur(){
   if(!cur)return;
-  if(likedIds.has(cur.id)){likedIds.delete(cur.id);cur.likes=Math.max(0,(cur.likes||1)-1);}
-  else{likedIds.add(cur.id);cur.likes=(cur.likes||0)+1;}
+  if(likedIds.has(cur.id)){likedIds.delete(cur.id);cur.likes=Math.max(0,(cur.likes||1)-1);}else{likedIds.add(cur.id);cur.likes=(cur.likes||0)+1;}
   localStorage.setItem("dt_liked",JSON.stringify([...likedIds]));
-  document.getElementById("lBtn").textContent=`👍 ${cur.likes}`;
-  document.getElementById("lBtn").style.borderColor=likedIds.has(cur.id)?"#ff0033":"var(--border)";
-  document.getElementById("slBtn").textContent=`👍 ${cur.likes}`;
-  if(!cur.isLocalFile)try{await fetch(`${DB}/user_vids/${cur.id}/likes.json`,{method:"PUT",body:JSON.stringify(cur.likes)});}catch(e){}
+  document.getElementById("lBtn").textContent=`👍 ${cur.likes}`;document.getElementById("slBtn").textContent=`👍 ${cur.likes}`;
+  if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/likes.json`,{method:"PUT",body:JSON.stringify(cur.likes)});}catch(e){}
 }
-
-function openAuthor(name){authorFilter=name;home(true);drawFeed();}
-function updateSubBtn(){
-  const b=document.getElementById("subBtn"),chObj=getChInfo(cur.ch,cur.ownerUid,cur);
-  if(myCh && (cur.ownerUid===uid || chObj.name===myCh.name)){b.style.display="none";return;}
-  b.style.display="inline-block";b.textContent=subs.has(chObj.name)?"Вы подписаны ✓":"Подписаться";
-}
-function toggleSub(){const chObj=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&chObj.name===myCh.name)return;toggleSubByName(chObj.name);updateSubBtn();}
-function toggleSubByName(name){if(myCh&&name===myCh.name)return;subs.has(name)?subs.delete(name):subs.add(name);localStorage.setItem("dt_sub",JSON.stringify([...subs]));drawFeed();}
-function renderChat(){
-  const list=cur.comments||[];document.getElementById("cCount").textContent=list.length;
-  const box=document.getElementById("cbox");
-  box.innerHTML=list.length?list.map(c=>`<div><b>${c.u}:</b> ${c.m}</div>`).join(""):`<div class="sub">Пока нет комментариев.</div>`;
-  box.scrollTop=box.scrollHeight;
-}
+function openAuthor(n){authorFilter=n;home(true);drawFeed();}
+function updateSubBtn(){const b=document.getElementById("subBtn"),c=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&(cur.ownerUid===uid||c.name===myCh.name))return(b.style.display="none");b.style.display="inline-block";b.textContent=subs.has(c.name)?"Вы подписаны ✓":"Подписаться";}
+function toggleSub(){const c=getChInfo(cur.ch,cur.ownerUid,cur);if(myCh&&c.name===myCh.name)return;toggleSubByName(c.name);updateSubBtn();}
+function toggleSubByName(n){if(myCh&&n===myCh.name)return;subs.has(n)?subs.delete(n):subs.add(n);localStorage.setItem("dt_sub",JSON.stringify([...subs]));drawFeed();}
+function renderChat(){const l=cur.comments||[];document.getElementById("cCount").textContent=l.length;const b=document.getElementById("cbox");b.innerHTML=l.length?l.map(c=>`<div><b>${c.u}:</b> ${c.m}</div>`).join(""):`<div class="sub">Нет комментариев</div>`;b.scrollTop=b.scrollHeight;}
 async function sendMsg(){
   const inp=document.getElementById("cin");if(!inp.value.trim())return;
-  if(!cur.comments)cur.comments=[];
-  cur.comments.push({u:myCh?myCh.name:"Зритель",m:inp.value.trim()});
-  inp.value="";renderChat();
-  if(!cur.isLocalFile)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
+  if(!cur.comments)cur.comments=[];cur.comments.push({u:myCh?myCh.name:"Зритель",m:inp.value.trim()});inp.value="";renderChat();
+  if(!cur.isLocalOnly)try{await fetch(`${DB}/user_vids/${cur.id}/comments.json`,{method:"PUT",body:JSON.stringify(cur.comments)});}catch(e){}
 }
 
 async function openShorts(id){
-  stopAllSpeech();cancelAnimationFrame(timer);
-  const sh=videos.filter(v=>v.type==="short");
-  if(!sh.length){alert("Пока нет ни одного DanShorts!");return;}
+  stopSpeech();cancelAnimationFrame(timer);
+  const sh=videos.filter(v=>v.type==="short");if(!sh.length)return alert("Пока нет DanShorts!");
   if(id)sIdx=Math.max(0,sh.findIndex(v=>v.id===id));
-  cur=sh[sIdx%sh.length];await registerUniqueView(cur);
-  const chObj=getChInfo(cur.ch,cur.ownerUid,cur);
+  cur=sh[sIdx%sh.length];await regView(cur);
+  const c=getChInfo(cur.ch,cur.ownerUid,cur),src=cur.videoData||cur.fileUrl;
   spokenIdx=-1;virtTime=0;paused=false;lastFrame=performance.now();
-  document.getElementById("feed").style.display="none";
-  document.getElementById("watch").style.display="none";
-  document.getElementById("shorts").style.display="block";
-  document.getElementById("stitle").textContent=`${cur.title} • ${chObj.name} (${cur.views||0} просм.)`;
-  document.getElementById("slBtn").textContent=`👍 ${cur.likes||0}`;
-  document.getElementById("spBtn").textContent="⏸ Пауза";
+  document.getElementById("feed").style.display="none";document.getElementById("watch").style.display="none";document.getElementById("shorts").style.display="block";
+  document.getElementById("stitle").textContent=`${cur.title} • ${c.name}`;document.getElementById("slBtn").textContent=`👍 ${cur.likes||0}`;
   document.getElementById("delShortBtn").style.display=isOwner(cur)?"inline-block":"none";
-
   const scv=document.getElementById("scv"),srv=document.getElementById("sRealVid");
-  if(cur.isLocalFile){scv.style.display="none";srv.style.display="block";srv.src=cur.fileUrl;srv.volume=muted?0:vol;srv.play().catch(()=>{});}
+  if(src){scv.style.display="none";srv.style.display="block";srv.src=src;srv.volume=muted?0:vol;srv.play().catch(()=>{});}
   else{srv.pause();srv.src="";srv.style.display="none";scv.style.display="block";startLoop("scv",true);}
 }
 function stepShort(d){sIdx=(sIdx+d+100)%100;openShorts();}
 
-function home(keepFilter){
-  stopAllSpeech();cancelAnimationFrame(timer);
-  document.getElementById("gearMenu").style.display="none";
-  const rv=document.getElementById("realVid"),srv=document.getElementById("sRealVid");
-  rv.pause();rv.src="";srv.pause();srv.src="";cur=null;
-  if(!keepFilter)authorFilter="";
-  document.getElementById("watch").style.display="none";
-  document.getElementById("shorts").style.display="none";
-  document.getElementById("feed").style.display="grid";
-  drawFeed();
+function home(keep){
+  stopSpeech();cancelAnimationFrame(timer);document.getElementById("gearMenu").style.display="none";
+  const rv=document.getElementById("realVid"),srv=document.getElementById("sRealVid");rv.pause();rv.src="";srv.pause();srv.src="";cur=null;
+  if(!keep)authorFilter="";document.getElementById("watch").style.display="none";document.getElementById("shorts").style.display="none";document.getElementById("feed").style.display="grid";drawFeed();
 }
 
 function openMyCh(){if(!myCh)document.getElementById("mCh").style.display="flex";else{document.getElementById("myChHeader").textContent=`${myCh.ava} ${myCh.name}`;document.getElementById("mVid").style.display="flex";}}
-function editCh(){
-  closeModals();
-  if(myCh){document.getElementById("chAva").value=myCh.ava;document.getElementById("chName").value=myCh.name;document.getElementById("chCat").value=myCh.cat;document.getElementById("chDesc").value=myCh.desc||"";}
-  document.getElementById("mCh").style.display="flex";
-}
-function switchPubMode(m){
-  pubMode=m;
-  document.getElementById("tabScript").classList.toggle("act",m==="script");
-  document.getElementById("tabFile").classList.toggle("act",m==="file");
-  document.getElementById("boxScript").style.display=m==="script"?"block":"none";
-  document.getElementById("boxFile").style.display=m==="file"?"block":"none";
-}
+function editCh(){closeModals();if(myCh){document.getElementById("chAva").value=myCh.ava;document.getElementById("chName").value=myCh.name;document.getElementById("chCat").value=myCh.cat;document.getElementById("chDesc").value=myCh.desc||"";}document.getElementById("mCh").style.display="flex";}
+function switchPubMode(m){pubMode=m;document.getElementById("tabScript").classList.toggle("act",m==="script");document.getElementById("tabFile").classList.toggle("act",m==="file");document.getElementById("boxScript").style.display=m==="script"?"block":"none";document.getElementById("boxFile").style.display=m==="file"?"block":"none";}
 function closeModals(){document.querySelectorAll(".modal").forEach(m=>m.style.display="none");}
 
 async function saveCh(){
   const name=document.getElementById("chName").value.trim();if(!name)return;
-  const avaImg=document.getElementById("chAvaFile").files[0]?await imgToDataURL(document.getElementById("chAvaFile").files[0],180,180,0.8):(myCh?myCh.avaImg:"");
-  const bannerImg=document.getElementById("chBannerFile").files[0]?await imgToDataURL(document.getElementById("chBannerFile").files[0],900,260,0.75):(myCh?myCh.bannerImg:"");
-
+  const avaImg=document.getElementById("chAvaFile").files[0]?await imgToUrl(document.getElementById("chAvaFile").files[0],160,160,0.75):(myCh?myCh.avaImg:"");
+  const bannerImg=document.getElementById("chBannerFile").files[0]?await imgToUrl(document.getElementById("chBannerFile").files[0],800,220,0.7):(myCh?myCh.bannerImg:"");
   myCh={uid,name,ava:document.getElementById("chAva").value,avaImg,bannerImg,cat:document.getElementById("chCat").value,desc:document.getElementById("chDesc").value};
-  channelsMap[uid]=myCh;
-  localStorage.setItem("dt_ch",JSON.stringify(myCh));
-  subs.delete(name);localStorage.setItem("dt_sub",JSON.stringify([...subs]));
-
+  channelsMap[uid]=myCh;localStorage.setItem("dt_ch",JSON.stringify(myCh));
   try{
     await fetch(`${DB}/channels/${uid}.json`,{method:"PUT",body:JSON.stringify(myCh)});
-    for(const v of videos.filter(x=>!x.isLocalFile && x.ownerUid===uid)){
+    for(const v of videos.filter(x=>!x.isLocalOnly&&x.ownerUid===uid)){
       v.ch=name;v.ava=myCh.ava;v.avaImg=avaImg;v.chBanner=bannerImg;
       await fetch(`${DB}/user_vids/${v.id}.json`,{method:"PATCH",body:JSON.stringify({ch:name,ava:myCh.ava,avaImg,chBanner:bannerImg})});
     }
@@ -817,26 +528,40 @@ async function saveCh(){
   closeModals();drawFeed();openMyCh();
 }
 
+async function saveToCloud(v){
+  setStatus("⏳ Публикация...");
+  const res=await fetch(`${DB}/user_vids/${v.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  setStatus(`☁️ ${videos.length}`);
+}
+
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
-  if(!title){alert("Введите название видео");return;}
-  const thumbImg=await imgToDataURL(document.getElementById("vThumbFile").files[0],640,360,0.75);
-
-  if(pubMode==="file"){
-    const f=document.getElementById("vFile").files[0];
-    if(!f){alert("Выберите видеофайл");return;}
-    const v={id:"loc_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmt==="short"?"SHORTS":"ВИДЕО",views:0,likes:0,isLocalFile:true,fileUrl:URL.createObjectURL(f),scenes:[{h:"🎬",o:"📹",act:"walk",t:title,sec:5}],comments:[]};
-    videos.unshift(v);document.getElementById("vTitle").value="";document.getElementById("vFile").value="";document.getElementById("vThumbFile").value="";
-    closeModals();drawFeed();return;
-  }
-
-  const txt=document.getElementById("vText").value.trim();
-  if(!txt){alert("Напишите сценарий");return;}
-  const scenes=buildScenes(txt,fmt),totSec=scenes.reduce((a,b)=>a+b.sec,0);
-  const v={id:"u_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmtSec(totSec),views:0,likes:0,scenes,comments:[]};
-  videos.unshift(v);document.getElementById("vTitle").value="";document.getElementById("vText").value="";document.getElementById("vThumbFile").value="";
-  closeModals();drawFeed();
-  try{await fetch(`${DB}/user_vids/${v.id}.json`,{method:"PUT",body:JSON.stringify(v)});}catch(e){}
+  if(!title)return alert("Введите название!");
+  const btn=document.getElementById("pubBtn");btn.disabled=true;btn.textContent="Сохранение...";
+  try{
+    const thumbImg=await imgToUrl(document.getElementById("vThumbFile").files[0],540,304,0.7);
+    if(pubMode==="file"){
+      const f=document.getElementById("vFile").files[0];if(!f)return alert("Выберите файл!");
+      const canCloud=f.size<=6*1024*1024;
+      const videoData=canCloud?await fileToDataUrl(f):"";
+      const v={id:"f_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmt==="short"?"SHORTS":"ВИДЕО",views:0,likes:0,videoData,fileUrl:canCloud?"":URL.createObjectURL(f),isLocalOnly:!canCloud,scenes:[{h:"🎬",o:"📹",act:"walk",t:title,sec:5}],comments:[]};
+      videos.unshift(v);
+      if(canCloud)await saveToCloud(v);
+      else alert("Файл больше 6 МБ: он добавлен только на это устройство.");
+    }else{
+      const txt=document.getElementById("vText").value.trim();if(!txt)return alert("Напишите сценарий!");
+      const scenes=buildScenes(txt,fmt),tot=scenes.reduce((a,b)=>a+b.sec,0);
+      const v={id:"u_"+Date.now(),ts:Date.now(),ownerUid:uid,title,ch:myCh.name,ava:myCh.ava,avaImg:myCh.avaImg||"",chBanner:myCh.bannerImg||"",thumbImg,cat:fmt==="film"?"Мини-фильмы":fmt==="short"?"Shorts":myCh.cat,type:fmt,dur:fmtSec(tot),views:0,likes:0,scenes,comments:[]};
+      videos.unshift(v);
+      await saveToCloud(v);
+    }
+    document.getElementById("vTitle").value="";document.getElementById("vText").value="";document.getElementById("vFile").value="";document.getElementById("vThumbFile").value="";
+    closeModals();drawFeed();
+  }catch(e){
+    setStatus("❌ Ошибка базы",false);
+    alert("Ошибка сохранения в Firebase! Проверьте вкладку Rules в Firebase (должно быть \".read\": true, \".write\": true).");
+  }finally{btn.disabled=false;btn.textContent="Опубликовать для всех";}
 }
 
 init();
