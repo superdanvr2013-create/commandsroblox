@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>DanTube</title>
-<!-- Подключаем Supabase JS -->
+<!-- Подключаем Supabase ТОЛЬКО ОДИН РАЗ -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
@@ -297,12 +297,12 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 <div class="toast" id="toast"></div>
 
 <script>
-// === SUPABASE CONFIGURATION ===
+// === SUPABASE CONFIGURATION (ТОЛЬКО ОДИН РАЗ) ===
 const SUPABASE_URL = 'https://jtefugaflakspzxvxhel.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_fOfQYpVFObzhZLm5nfHgNA_WUqXfBdf';
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const DB="https://dantube-f1298-default-rtdb.firebaseio.com"; // Оставляем для метаданных (лайки, комменты)
+const DB="https://dantube-f1298-default-rtdb.firebaseio.com"; // Для метаданных
 const CATS=["Все","Игры","Влоги","Истории","Мини-фильмы","Мемы","Музыка","Shorts"];
 let videos=[],channelsMap={},cur=null,cat="Все",authorFilter="",paused=false,sIdx=0,timer=null,pubMode="script";
 let virtTime=0,lastFrame=0,spokenIdx=-1,speechGen=0,rate=1,vol=1,muted=false,showSubs=true,audioLang="ru-RU",qual="1080p",enCache={};
@@ -467,7 +467,6 @@ async function deleteVideo(id){
   if(cur&&cur.id===id)home(true);else drawFeed();
   if(!v.isLocalOnly){
       try{await fetch(`${DB}/user_vids/${id}.json`,{method:"DELETE"});}catch(e){}
-      // Удаляем из Supabase если есть путь
       if(v.storagePath) {
           try{await supabase.storage.from('videos').remove([v.storagePath]);}catch(e){}
       }
@@ -492,7 +491,6 @@ async function saveVideoEdit() {
     const thumbFile = document.getElementById('editVideoThumb').files[0];
     if (thumbFile) video.thumbImg = await imgToUrl(thumbFile, 540, 304, 0.7);
     
-    // Обновляем метаданные в Firebase
     if (!video.isLocalOnly) {
         try { 
             await fetch(`${DB}/user_vids/${video.id}.json`, { method: 'PATCH', body: JSON.stringify({title: video.title, description: video.description, thumbImg: video.thumbImg}) }); 
