@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>DanTube Pro</title>
-<!-- Подключаем FFmpeg для сжатия видео -->
-<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
 <style>
 :root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
 body.light{--bg:#f4f6fa;--bg2:#fff;--bg3:#e6e9f0;--b:#d4d9e3;--t:#11141c;--m:#5b6478;--a:#ff0033;--c:#11141c;--ct:#fff}
@@ -268,7 +266,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   <div id="boxFile" style="display:none">
       <input type="file" id="vFile" accept="video/*">
       <div class="upload-progress" id="uploadProgress"><div class="upload-bar" id="uploadBar"></div></div>
-      <div class="lbl" style="margin-top:4px" id="uploadStatus">Загрузка без ограничений (сжимается до 1080p)</div>
+      <div class="lbl" style="margin-top:4px" id="uploadStatus">Загрузка без ограничений (оптимизация 1080p)</div>
   </div>
   <button class="red" id="pubBtn" onclick="pubVid()">Опубликовать для всех</button>
   <button onclick="closeModals()">Закрыть</button>
@@ -313,11 +311,76 @@ const R=a=>a[Math.floor(Math.random()*a.length)];
 
 let posts = JSON.parse(localStorage.getItem("dt_posts") || "[]");
 let currentEditingVideoId = null;
-let isShortsChatOpen = true; // По умолчанию открыто
+let isShortsChatOpen = true;
 
-// FFmpeg Setup
-const { createFFmpeg, fetchFile } = FFmpeg;
-const ffmpeg = createFFmpeg({ log: true });
+// Native Compression Logic (No FFmpeg needed)
+async function compressVideoNative(file) {
+    const progressDiv = document.getElementById("uploadProgress");
+    const bar = document.getElementById("uploadBar");
+    const status = document.getElementById("uploadStatus");
+    
+    progressDiv.style.display = "block";
+    status.textContent = "⏳ Оптимизация видео для базы данных...";
+    
+    return new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        
+        video.onloadedmetadata = () => {
+            const canvas = document.createElement('canvas');
+            // Target 1080p but keep aspect ratio
+            let w = video.videoWidth;
+            let h = video.videoHeight;
+            if (w > 1920) {
+                h = Math.round(h * (1920 / w));
+                w = 1920;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            
+            const ctx = canvas.getContext('2d');
+            const stream = canvas.captureStream(30); // 30 FPS
+            
+            const recorder = new MediaRecorder(stream, {
+                mimeType: 'video/webm;codecs=vp9',
+                videoBitsPerSecond: 2500000 // 2.5 Mbps - good quality for 1080p web
+            });
+            
+            const chunks = [];
+            recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+            
+            recorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'video/webm' });
+                progressDiv.style.display = "none";
+                status.textContent = "✅ Готово!";
+                resolve(blob);
+            };
+            
+            recorder.start();
+            video.play();
+            
+            // Draw frames
+            const drawFrame = () => {
+                if (video.paused || video.ended) {
+                    recorder.stop();
+                    return;
+                }
+                ctx.drawImage(video, 0, 0, w, h);
+                requestAnimationFrame(drawFrame);
+            };
+            drawFrame();
+            
+            video.onended = () => {
+                setTimeout(() => recorder.stop(), 100);
+            };
+        };
+        
+        video.onerror = reject;
+        video.src = URL.createObjectURL(file);
+    });
+}
 
 const HD=[[["мальчик","парень","школьник","ребёнок","друг","человек","он"],"👦"],[["девочка","девушка","подруга","она","мама"],"👧"],[["кот","кошка","котик"],"🐱"],[["собака","пёс"],"🐶"],[["снеговик"],"⛄"],[["робот"],"🤖"],[["полицейский","коп"],"👮"],[["космонавт"],"🧑‍🚀"],[["клоун","тролль"],"🤡"],[["призрак","монстр"],"👻"],[["бегун","паркур"],"🏃"]];
 const OD=[[["школ","урок","класс"],"🏫"],[["дом","квартир","комнат"],"🏠"],[["магазин","супермаркет"],"🏪"],[["кино","кинотеатр","фильм"],"🎬"],[["замок","башн","дворец"],"🏰"],[["здан","офис","город","улиц"],"🏢"],[["машин","авто","тачк","автобус"],"🚗"],[["поезд","метро"],"🚆"],[["самолёт","небо"],"✈️"],[["ракет","космос","лун"],"🚀"],[["лес","дерев","парк"],"🌲"],[["гор","вулкан","лав"],"🌋"],[["мор","океан","вод","рек"],"🌊"],[["снег","зима","лёд","сугроб"],"❄️"],[["дожд","гроз","молн"],"⛈️"],[["солн","жар"],"☀️"],[["еда","пицц","бургер","кафе","холодильник"],"🍕"],[["компьютер","игр","роблокс","майнкрафт"],"🎮"],[["книг","библиотек"],"📚"],[["деньг","золот","алмаз","сундук"],"💎"],[["двер","портал"],"🚪"],[["мяч","футбол"],"⚽"],[["музык","гитар","песн"],"🎸"]];
@@ -365,16 +428,6 @@ async function init(){
   const cached=JSON.parse(localStorage.getItem("dt_vids_cache")||"[]");
   if(cached.length)videos=cached;
   renderCats();drawFeed();
-  
-  // Initialize FFmpeg in background
-  try {
-      if (!ffmpeg.isLoaded()) {
-          setStatus("⏳ Загрузка движка сжатия...");
-          await ffmpeg.load();
-          setStatus("☁️ Готов");
-      }
-  } catch(e) { console.log("FFmpeg load error", e); }
-  
   await syncCloud();
   startAutoRefresh();
 }
@@ -689,7 +742,6 @@ async function likeCur(){
   if(likedIds.has(cur.id)){likedIds.delete(cur.id);cur.likes=Math.max(0,(cur.likes||1)-1);}else{likedIds.add(cur.id);cur.likes=(cur.likes||0)+1;}
   localStorage.setItem("dt_liked",JSON.stringify([...likedIds]));
   
-  // Update UI immediately
   document.getElementById("lBtn").textContent=`👍 ${cur.likes}`;
   const slBtn = document.getElementById("slBtn");
   if(slBtn) slBtn.textContent = `👍`;
@@ -747,7 +799,6 @@ async function openShorts(id){
   document.getElementById("shortsAuthorName").textContent=c.name;
   document.getElementById("shortsTitleText").textContent=cur.title;
   
-  // Reset chat visibility state for new short
   isShortsChatOpen = true;
   updateShortsChatUI();
   renderShortsChat();
@@ -984,42 +1035,7 @@ async function saveToCloud(v){
   setStatus(`☁️ ${videos.length}`);
 }
 
-// Video Compression & Upload Logic
-async function compressVideo(file) {
-    const progressDiv = document.getElementById("uploadProgress");
-    const bar = document.getElementById("uploadBar");
-    const status = document.getElementById("uploadStatus");
-    
-    progressDiv.style.display = "block";
-    status.textContent = "⏳ Сжатие видео до 1080p... Это может занять время.";
-    
-    if (!ffmpeg.isLoaded()) await ffmpeg.load();
-    
-    const inputName = 'input.mp4';
-    const outputName = 'output.mp4';
-    
-    ffmpeg.FS('writeFile', inputName, await fetchFile(file));
-    
-    // Compress to 1080p with optimized bitrate for web
-    // -c:v libx264: Codec
-    // -preset ultrafast: Faster compression (larger file but quicker)
-    // -crf 28: Quality factor (higher = smaller file, lower = better quality). 28 is good balance.
-    // -vf scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black: Resize to 1080p keeping aspect ratio
-    await ffmpeg.run('-i', inputName, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-vf', 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black', '-c:a', 'aac', '-b:a', '128k', outputName);
-    
-    const data = ffmpeg.FS('readFile', outputName);
-    const compressedBlob = new Blob([data.buffer], { type: 'video/mp4' });
-    
-    // Cleanup
-    ffmpeg.FS('unlink', inputName);
-    ffmpeg.FS('unlink', outputName);
-    
-    progressDiv.style.display = "none";
-    status.textContent = "✅ Видео готово к загрузке!";
-    
-    return compressedBlob;
-}
-
+// Video Upload Logic with Native Compression
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
@@ -1048,21 +1064,17 @@ async function pubVid(){
               
               if (!isValid) { alert(errorMsg); resolve(); return; }
               
-              // Compress and upload
               try {
                   const btn = document.getElementById("pubBtn");
                   btn.disabled = true; btn.textContent = "⏳ Обработка...";
                   
-                  let finalFile = f;
-                  // Only compress if it's likely too big or just to ensure 1080p standard
-                  // We always compress to ensure it fits DB limit and is 1080p
-                  finalFile = await compressVideo(f);
-                  
-                  const videoData = await fileToDataUrl(finalFile);
+                  // Compress using native browser API
+                  const compressedBlob = await compressVideoNative(f);
+                  const videoData = await fileToDataUrl(compressedBlob);
                   
                   // Check size after compression
                   if (videoData.length > 9.5 * 1024 * 1024) {
-                      alert("Даже после сжатия видео слишком большое для базы данных. Попробуйте выбрать файл поменьше.");
+                      alert("Даже после оптимизации видео слишком большое для базы данных. Попробуйте выбрать файл короче.");
                       btn.disabled = false; btn.textContent = "Опубликовать для всех";
                       resolve(); return;
                   }
@@ -1088,7 +1100,7 @@ async function pubVid(){
                   showToast("Видео успешно опубликовано!");
               } catch (e) {
                   console.error(e);
-                  alert("Ошибка при обработке видео. Убедитесь, что вы используете локальный сервер.");
+                  alert("Ошибка при обработке видео.");
               } finally {
                   const btn = document.getElementById("pubBtn");
                   btn.disabled = false; btn.textContent = "Опубликовать для всех";
