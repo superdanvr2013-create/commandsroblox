@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>DanTube Full</title>
+<title>DanTube - Supabase Edition</title>
+<!-- Подключаем Supabase ТОЛЬКО ОДИН РАЗ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0d12;--bg2:#151821;--bg3:#222736;--b:#2b3142;--t:#f4f6fb;--m:#9aa3b8;--a:#ff0033;--c:#f4f6fb;--ct:#0b0d12}
 body.light{--bg:#f4f6fa;--bg2:#fff;--bg3:#e6e9f0;--b:#d4d9e3;--t:#11141c;--m:#5b6478;--a:#ff0033;--c:#11141c;--ct:#fff}
@@ -265,7 +267,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
   <div id="boxFile" style="display:none">
       <input type="file" id="vFile" accept="video/*">
       <div class="upload-progress" id="uploadProgress"><div class="upload-bar" id="uploadBar"></div></div>
-      <div class="lbl" style="margin-top:4px" id="uploadStatus">Автозагрузка на AnonFiles (до 20 ГБ)</div>
+      <div class="lbl" style="margin-top:4px" id="uploadStatus">Загрузка в Supabase Storage (до 1 ГБ)</div>
   </div>
   <button class="red" id="pubBtn" onclick="pubVid()">Опубликовать для всех</button>
   <button onclick="closeModals()">Закрыть</button>
@@ -293,6 +295,11 @@ input,select,textarea{background:var(--bg);border:1px solid var(--b);color:var(-
 <div class="toast" id="toast"></div>
 
 <script>
+// === SUPABASE CONFIGURATION (Уникальное имя для безопасности) ===
+const __dt_supa_url = 'https://jtefugaflakspzxvxhel.supabase.co';
+const __dt_supa_key = 'sb_publishable_fOfQYpVFObzhZLm5nfHgNA_WUqXfBdf';
+const __dt_supa_client = window.supabase.createClient(__dt_supa_url, __dt_supa_key);
+
 const CATS=["Все","Игры","Влоги","Истории","Мини-фильмы","Мемы","Музыка","Shorts"];
 let videos=[],channelsMap={},cur=null,cat="Все",authorFilter="",paused=false,sIdx=0,timer=null,pubMode="script";
 let virtTime=0,lastFrame=0,spokenIdx=-1,speechGen=0,rate=1,vol=1,muted=false,showSubs=true,audioLang="ru-RU",qual="1080p",enCache={};
@@ -416,6 +423,10 @@ async function deleteVideo(id){
   if(!v||!isOwner(v)||!confirm(`Удалить «${v.title}»?`))return;
   videos=videos.filter(x=>x.id!==id);
   if(cur&&cur.id===id)home(true);else drawFeed();
+  // Удаляем из Supabase если есть путь
+  if(v.storagePath) {
+      try{await __dt_supa_client.storage.from('videos').remove([v.storagePath]);}catch(e){}
+  }
 }
 
 function editVideoModal(videoId) {
@@ -442,7 +453,7 @@ async function saveVideoEdit() {
 async function speak(txt,segDur){
   stopSpeech();const g=speechGen;
   if(!("speechSynthesis"in window)||muted||vol<=0)return;
-  const t=txt; // Упрощено для локальной версии
+  const t=txt; 
   if(g!==speechGen||paused||!cur)return;
   const u=new SpeechSynthesisUtterance(t);
   u.lang=audioLang;
@@ -876,7 +887,7 @@ async function saveCh(){
   closeModals();drawFeed();openMyCh();
 }
 
-// Video Upload Logic - Direct AnonFiles Upload (No Proxy)
+// Video Upload Logic with Supabase Storage (Unique Variable Name)
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
@@ -907,7 +918,7 @@ async function pubVid(){
               
               try {
                   const btn = document.getElementById("pubBtn");
-                  btn.disabled = true; btn.textContent = "⏳ Загрузка на AnonFiles...";
+                  btn.disabled = true; btn.textContent = "⏳ Загрузка в Supabase...";
                   
                   const progressDiv = document.getElementById("uploadProgress");
                   const bar = document.getElementById("uploadBar");
@@ -922,33 +933,31 @@ async function pubVid(){
                       }
                   }, 500);
 
-                  // ПРЯМАЯ загрузка без прокси
-                  const formData = new FormData();
-                  formData.append('file', f);
+                  // Загрузка напрямую в Supabase Storage
+                  const videoId = "f_" + Date.now();
+                  const filePath = `${videoId}.mp4`;
                   
-                  const response = await fetch('https://api.anonfiles.com/upload', {
-                      method: 'POST',
-                      body: formData
-                  });
-                  
+                  const { data, error } = await __dt_supa_client.storage
+                      .from('videos')
+                      .upload(filePath, f, { cacheControl: '3600', upsert: false });
+
                   clearInterval(progressInterval);
                   bar.style.width = '100%';
-                  
-                  if (!response.ok) throw new Error('Ошибка сети (' + response.status + ')');
-                  const data = await response.json();
-                  
-                  if (!data.status) throw new Error(data.error?.message || 'Сервер отклонил файл');
-                  
-                  const publicUrl = data.data.file.url.full;
+
+                  if (error) throw error;
+
+                  // Получаем публичную ссылку
+                  const { data: urlData } = __dt_supa_client.storage.from('videos').getPublicUrl(filePath);
+                  const publicUrl = urlData.publicUrl;
                   
                   const thumbImg = await imgToUrl(document.getElementById("vThumbFile").files[0], 540, 304, 0.7);
                   
                   const v = {
-                      id: "f_" + Date.now(), ts: Date.now(), ownerUid: uid, title: title,
+                      id: videoId, ts: Date.now(), ownerUid: uid, title: title,
                       ch: myCh.name, ava: myCh.ava, avaImg: myCh.avaImg || "", chBanner: myCh.bannerImg || "",
                       thumbImg: thumbImg, cat: fmt === "film" ? "Мини-фильмы" : fmt === "short" ? "Shorts" : myCh.cat,
                       type: fmt, dur: fmtSec(duration), views: 0, likes: 0,
-                      videoData: publicUrl, fileUrl: "", isLocalOnly: false,
+                      videoData: publicUrl, fileUrl: "", storagePath: filePath, isLocalOnly: false,
                       scenes: [{ h: "🎬", o: "📹", act: "walk", t: title, sec: duration }], comments: []
                   };
                   
@@ -963,7 +972,7 @@ async function pubVid(){
                   showToast("✅ Видео успешно опубликовано!");
               } catch (e) {
                   console.error(e);
-                  alert("Ошибка загрузки: " + e.message + "\n\nПопробуйте ещё раз или проверьте подключение.");
+                  alert("Ошибка загрузки: " + e.message + "\n\nПроверьте, что бакет 'videos' создан и открыт для публичного доступа.");
               } finally {
                   const btn = document.getElementById("pubBtn");
                   btn.disabled = false; btn.textContent = "Опубликовать для всех";
