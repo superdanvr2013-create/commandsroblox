@@ -876,7 +876,7 @@ async function saveCh(){
   closeModals();drawFeed();openMyCh();
 }
 
-// Video Upload Logic with AnonFiles API
+// Video Upload Logic with AnonFiles via CORS Proxy
 async function pubVid(){
   const title=document.getElementById("vTitle").value.trim(),fmt=document.getElementById("vFmt").value;
   if(!title)return alert("Введите название!");
@@ -907,7 +907,7 @@ async function pubVid(){
               
               try {
                   const btn = document.getElementById("pubBtn");
-                  btn.disabled = true; btn.textContent = "⏳ Загрузка на AnonFiles...";
+                  btn.disabled = true; btn.textContent = "⏳ Загрузка через прокси...";
                   
                   const progressDiv = document.getElementById("uploadProgress");
                   const bar = document.getElementById("uploadBar");
@@ -917,17 +917,20 @@ async function pubVid(){
                   // Эмуляция прогресса
                   let progress = 0;
                   const progressInterval = setInterval(() => {
-                      if (progress < 90) {
+                      if (progress < 85) {
                           progress += Math.random() * 5;
-                          bar.style.width = Math.min(progress, 90) + '%';
+                          bar.style.width = Math.min(progress, 85) + '%';
                       }
-                  }, 300);
+                  }, 400);
 
-                  // Загрузка на AnonFiles
+                  // Используем публичный CORS-прокси для обхода блокировки
                   const formData = new FormData();
                   formData.append('file', f);
                   
-                  const response = await fetch('https://api.anonfiles.com/upload', {
+                  const proxyUrl = 'https://corsproxy.io/?';
+                  const targetUrl = encodeURIComponent('https://api.anonfiles.com/upload');
+                  
+                  const response = await fetch(proxyUrl + targetUrl, {
                       method: 'POST',
                       body: formData
                   });
@@ -935,9 +938,10 @@ async function pubVid(){
                   clearInterval(progressInterval);
                   bar.style.width = '100%';
                   
-                  if (!response.ok) throw new Error('Ошибка сети');
+                  if (!response.ok) throw new Error('Ошибка сети (' + response.status + ')');
                   const data = await response.json();
-                  if (!data.status) throw new Error(data.error?.message || 'Ошибка сервера');
+                  
+                  if (!data.status) throw new Error(data.error?.message || 'Сервер отклонил файл');
                   
                   const publicUrl = data.data.file.url.full;
                   
@@ -963,7 +967,7 @@ async function pubVid(){
                   showToast("✅ Видео успешно опубликовано!");
               } catch (e) {
                   console.error(e);
-                  alert("Ошибка загрузки: " + e.message + "\nПопробуйте еще раз или проверьте интернет.");
+                  alert("Ошибка загрузки: " + e.message + "\n\nПопробуйте еще раз. Если ошибка повторяется — возможно, прокси временно недоступен.");
               } finally {
                   const btn = document.getElementById("pubBtn");
                   btn.disabled = false; btn.textContent = "Опубликовать для всех";
@@ -973,7 +977,7 @@ async function pubVid(){
           tempVideo.src = URL.createObjectURL(f);
       });
   } else {
-      // Script mode logic
+      // Script mode logic remains same
       const txt=document.getElementById("vText").value.trim();
       if(!txt)return alert("Напишите сценарий!");
       const scenes=buildScenes(txt,fmt);
